@@ -190,6 +190,76 @@
   }
   .alternative strong { font-weight: 780; }
   .block .alternative { position: relative; z-index: 1; }
+  .shoot { margin-top: 16px; }
+  .shoot > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    list-style: none;
+    padding: 12px 15px;
+    min-height: 49px;
+    border: 1px solid #c5bbf9;
+    border-radius: 13px;
+    background: #e8e1ff;
+    color: #382760;
+    cursor: pointer;
+    font-size: .95rem;
+    font-weight: 750;
+  }
+  .shoot > summary::-webkit-details-marker { display: none; }
+  .shoot > summary:hover { background: #ded4ff; }
+  .shoot > summary:focus-visible { outline: 2px solid #5a30d0; outline-offset: 3px; }
+  .shoot > summary::after { content: "+" / ""; margin-left: auto; font-size: 1.3rem; line-height: 1; }
+  .shoot[open] > summary::after { content: "−" / ""; }
+  .shoot-panel {
+    margin-top: 8px;
+    padding: clamp(14px, 2.5vw, 23px);
+    border: 1px solid #d5e0ec;
+    border-radius: 17px;
+    color: var(--ink);
+    background: linear-gradient(145deg, #f6f1ff, #eaf3fc);
+  }
+  .shoot-idea {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    margin-bottom: 12px;
+  }
+  .shoot-idea p, .shoot-idea time { color: var(--muted); font-size: .83rem; font-weight: 700; }
+  .shoot-idea h2 { margin-top: 2px; font-family: var(--display); font-size: 1.9rem; line-height: 1.05; font-weight: 850; font-style: italic; }
+  .shoot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .shoot-card {
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid #d5e0ec;
+    border-radius: 13px;
+    background: white;
+    font-size: .9rem;
+    line-height: 1.46;
+  }
+  .shoot-card h3 { font-size: 1rem; font-weight: 800; }
+  .shoot-card h3 span { margin-right: 5px; }
+  .shoot-card p { margin-top: 6px; }
+  .route { margin: 7px 0 0; padding-left: 1.3rem; }
+  .route li + li { margin-top: 5px; }
+  .route li::marker { color: #336090; font-weight: 700; }
+  .door-code { display: inline-block; border-radius: 5px; padding: 0 4px; background: #e8e1ff; color: #382760; letter-spacing: .045em; }
+  .shoot-schedule { margin: 5px 0 0; }
+  .shoot-schedule > div { padding: 5px 0; }
+  .shoot-schedule > div + div { border-top: 1px solid #e2eaf2; }
+  .shoot-schedule dt { font-weight: 750; font-variant-numeric: tabular-nums; color: #29537e; }
+  .shoot-schedule dd { margin: 0; }
+  .shoot-note { color: var(--muted); font-size: .82rem; }
+  .shoot-wardrobe { grid-column: 1 / -1; }
+  .shoot-wardrobe h4 { margin: 12px 0 0; font-size: .9rem; }
+  .shoot-wardrobe .shoot-kit { padding: 8px 10px; border-radius: 9px; background: #eee9ff; }
+  .wardrobe-colors { padding: 0; margin: 7px 0 8px; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .wardrobe-colors li { min-width: 0; padding: 5px; border: 1px solid #e1e8f0; border-radius: 8px; }
+  .wardrobe-colors li:nth-child(-n+3) { border-color: #916bc8; }
+  .swatch { display: block; height: 24px; margin-bottom: 4px; border-radius: 4px; background: var(--swatch); }
+  .swatch-name { display: block; color: #334b64; font-size: .72rem; line-height: 1.2; overflow-wrap: anywhere; }
   [aria-current="step"] { border-color: #487eb1; box-shadow: inset 0 0 0 1px #487eb1; background: #f4f9ff; }
   .blue-ice { background: #e3f0fd; }
   .finish { background: #f4f0ff; }
@@ -198,6 +268,7 @@
     .layout { padding: 20px 18px 26px; gap: 16px; grid-template-columns: minmax(0, 1fr) 278px; }
     .hero { min-height: 265px; padding-inline: 24px; }
     .hero h1 { font-size: clamp(2rem, 5.3vw, 4rem); }
+    .shoot-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 760px) {
     .layout { display: block; padding: 0 12px 23px; }
@@ -231,6 +302,7 @@
     .hero { padding: 18px; }
     .hero .duration { margin-top: 13px; }
     .block { padding: 14px; }
+    .wardrobe-colors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-height: 460px) and (min-width: 520px) and (max-width: 760px) {
     .dock { grid-template-columns: 75px minmax(0, 1fr) minmax(210px, .9fr); }
@@ -274,6 +346,59 @@
         <p class="duration">18 минут · Лора и Никита</p>
       </div>
     </header>
+
+    <details class="shoot" id="shoot-info">
+      <summary><span aria-hidden="true">🎬</span> Информация о съёмке</summary>
+      <div class="shoot-panel">
+        <div class="shoot-idea">
+          <div><p>Идея тренировки</p><h2>Зимнее бинго</h2></div>
+          <time datetime="2026-12-11">11 декабря</time>
+        </div>
+        <div class="shoot-grid">
+          <section class="shoot-card" aria-labelledby="shoot-location">
+            <h3 id="shoot-location"><span aria-hidden="true">📍</span> Локация</h3>
+            <p><strong>Студия SkyPoint, зал «Уют»</strong><br>наб. реки Мойки, 30</p>
+            <p><strong>Как пройти</strong></p>
+            <ol class="route">
+              <li>На чёрных воротах со стороны Мойки набрать <b class="door-code">#5803</b>.</li>
+              <li>Идти прямо до конца двора. Слева за лифтовой шахтой — лестница № 2. В следующий двор через арку не идти.</li>
+              <li>На домофоне набрать <b class="door-code">3082В</b>.</li>
+              <li>В парадной слева лифт. Подняться на 6-й этаж, затем пройти ещё 1,5 пролёта пешком наверх.</li>
+            </ol>
+          </section>
+          <section class="shoot-card" aria-labelledby="shoot-schedule">
+            <h3 id="shoot-schedule"><span aria-hidden="true">🗓</span> Расписание</h3>
+            <dl class="shoot-schedule">
+              <div><dt>10:40–11:00</dt><dd>Приезд на площадку и переодевание.</dd></div>
+              <div><dt>11:00–11:30</dt><dd>Разбор тренировки и репетиция.</dd></div>
+              <div><dt>11:30–12:30</dt><dd>Съёмка новогодней тренировки.</dd></div>
+              <div><dt>После 12:30</dt><dd>Перестраиваем кадр и переходим к сезонке. Её расписание — в отдельном чате.</dd></div>
+            </dl>
+            <p class="shoot-note">Заложите время на дорогу. После новогодней снимаем ещё три блока сезонки, планируем закончить до 16:00.</p>
+          </section>
+          <section class="shoot-card shoot-wardrobe" aria-labelledby="shoot-wardrobe">
+            <h3 id="shoot-wardrobe"><span aria-hidden="true">👟</span> Форма и кроссовки</h3>
+            <p>Съёмочную форму Аня уже собрала. Кроссовки для Лоры и Никиты тоже соберёт Аня.</p>
+            <p class="shoot-kit"><strong>Никита, возьми свою форму.</strong> Для тебя уже собраны шорты, белая майка и серая футболка на случай, если нужно будет переодеться.</p>
+            <h4>Палитра формы</h4>
+            <p>Основные цвета — голубой, сиреневый и лаймовый.</p>
+            <ul class="wardrobe-colors" aria-label="Палитра по референсу">
+              <li><span class="swatch" style="--swatch:#a1daed" aria-hidden="true"></span><span class="swatch-name">Голубой</span></li>
+              <li><span class="swatch" style="--swatch:#b5a9ff" aria-hidden="true"></span><span class="swatch-name">Сиреневый</span></li>
+              <li><span class="swatch" style="--swatch:#e8fd94" aria-hidden="true"></span><span class="swatch-name">Лаймовый</span></li>
+              <li><span class="swatch" style="--swatch:#ffbcf9" aria-hidden="true"></span><span class="swatch-name">Розовый</span></li>
+              <li><span class="swatch" style="--swatch:#f4efe9" aria-hidden="true"></span><span class="swatch-name">Молочный</span></li>
+              <li><span class="swatch" style="--swatch:#90aaff" aria-hidden="true"></span><span class="swatch-name">Васильковый</span></li>
+              <li><span class="swatch" style="--swatch:#5a30d0" aria-hidden="true"></span><span class="swatch-name">Фиолетовый</span></li>
+              <li><span class="swatch" style="--swatch:#2b438d" aria-hidden="true"></span><span class="swatch-name">Тёмно-синий</span></li>
+              <li><span class="swatch" style="--swatch:#171520" aria-hidden="true"></span><span class="swatch-name">Почти чёрный</span></li>
+              <li><span class="swatch" style="--swatch:#d6d5db" aria-hidden="true"></span><span class="swatch-name">Светло-серый</span></li>
+            </ul>
+            <p>Посмотрите, что есть из однотонных вещей без принтов и заметных логотипов: топы, майки, футболки, леггинсы, велосипедки или шорты. Фото вещей заранее пришлите в чат съёмки, чтобы подобрать сочетания для кадра.</p>
+          </section>
+        </div>
+      </div>
+    </details>
 
     <section class="block blue-ice" id="warmup" aria-labelledby="warmup-name">
       <span class="mark" aria-hidden="true">❄</span>
