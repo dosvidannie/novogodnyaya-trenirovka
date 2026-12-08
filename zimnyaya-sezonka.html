@@ -101,6 +101,16 @@
     margin-bottom: 12px;
   }
   .panel-heading h2 { font-size: clamp(1.35rem, 3vw, 2.15rem); line-height: 1.12; letter-spacing: -.04em; }
+  .workout-code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: white;
+    color: #4b27ae;
+    font-size: .91rem;
+    font-weight: 750;
+  }
   .roles { margin-top: 6px; font-size: .87rem; color: var(--muted); }
   .program-day { margin-top: 3px; color: #4b27ae; font-size: .83rem; font-weight: 750; }
   .panel-note { margin: 0 0 12px; padding: 11px 14px; border-left: 3px solid var(--purple); background: #f0edf8; border-radius: 5px; font-size: .9rem; }
@@ -420,6 +430,7 @@
     <article id="nikita-utro" class="plan" role="tabpanel" aria-labelledby="tab-nikita-utro" tabindex="0" data-timer-plan="Разминка 2:00 · 5 × (20 с объяснение → 60 с выполнение) · заминка 1:20">
       <header class="panel-heading">
         <h2>Утро · Никита + Лора</h2>
+        <p class="workout-code"><code>SPB_SSP_UTRO1</code></p>
         <p class="roles">Никита ведёт · Лора на бэке</p>
         <p class="program-day">Неделя 3 · день 3</p>
       </header>
@@ -466,6 +477,7 @@
     <article id="nikita-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-nikita-osnovnaya" tabindex="0" data-timer-plan="Разминка 2:00 · 12 × (20 с объяснение → 60 с выполнение) · заминка 2:00" hidden>
       <header class="panel-heading">
         <h2>Основная · Никита + Лора</h2>
+        <p class="workout-code"><code>SPB_SSP_WORK1</code></p>
         <p class="roles">Никита ведёт · Лора на бэке</p>
         <p class="program-day">Неделя 3 · день 3</p>
       </header>
@@ -550,6 +562,7 @@
     <article id="zarina-utro" class="plan" role="tabpanel" aria-labelledby="tab-zarina-utro" tabindex="0" hidden>
       <header class="panel-heading">
         <h2>Утро · Зарина + Саша</h2>
+        <p class="workout-code"><code>SPB_SSP_UTRO3</code></p>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
         <p class="program-day">Неделя 2 · день 1</p>
       </header>
@@ -559,6 +572,7 @@
     <article id="zarina-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-zarina-osnovnaya" tabindex="0" hidden>
       <header class="panel-heading">
         <h2>Основная · Зарина + Саша</h2>
+        <p class="workout-code"><code>SPB_SSP_WORK3</code></p>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
         <p class="program-day">Неделя 2 · день 1</p>
       </header>
@@ -568,6 +582,7 @@
     <article id="sasha-utro" class="plan" role="tabpanel" aria-labelledby="tab-sasha-utro" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка 2:40" hidden>
       <header class="panel-heading">
         <h2>Утро · Саша + Зарина</h2>
+        <p class="workout-code"><code>SPB_SSP_UTRO2</code></p>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
         <p class="program-day">Неделя 1 · день 3</p>
       </header>
@@ -615,6 +630,7 @@
     <article id="sasha-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-sasha-osnovnaya" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка 2:55" hidden>
       <header class="panel-heading">
         <h2>Основная · Саша + Зарина</h2>
+        <p class="workout-code"><code>SPB_SSP_WORK2</code></p>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
         <p class="program-day">Неделя 1 · день 3</p>
       </header>
