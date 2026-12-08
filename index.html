@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#162e46">
+<meta name="description" content="Новогодняя тренировка Лоры и Никиты. 18 минут, десять упражнений и единый интервальный таймер.">
+<title>Новогодняя тренировка — 18 минут</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #162e46;
+    --muted: #4d6479;
+    --night: #223e5d;
+    --sky: #65a2dc;
+    --lime: #e8fd94;
+    --lavender: #b5a9ff;
+    --pink: #ffbcf9;
+    --frost: #f0f3f7;
+    --display: "Akzidenz-Grotesk Pro Bold Condensed Italic", "Akzidenz-Grotesk Pro", "Roboto Condensed", "Aptos Narrow", "Arial Narrow", sans-serif;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--frost);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .42; }
+  button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  h1, h2, h3, p { margin: 0; }
+  .layout {
+    width: min(100%, 1256px);
+    margin-inline: auto;
+    padding: 30px 28px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 316px);
+    gap: 28px;
+    align-items: start;
+  }
+  .plan { grid-column: 1; grid-row: 1; min-width: 0; }
+  .dock {
+    position: sticky;
+    top: 20px;
+    z-index: 2;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid #4d7195;
+    border-radius: 22px;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 12px 32px #162e4630;
+  }
+  .dock-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dock-heading { color: #c2d9f1; font-weight: 750; font-size: .75rem; letter-spacing: .11em; text-transform: uppercase; }
+  .dock-heading span { margin-right: 5px; color: var(--lime); }
+  .dock-total { color: #c2d9f1; font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .clock {
+    font-size: clamp(3.45rem, 5.75vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    font-weight: 760;
+    font-variant-numeric: tabular-nums;
+    margin: 10px 0 7px;
+  }
+  .phase { color: var(--lime); font-size: .75rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+  .dock[data-kind="transition"] .phase,
+  .dock[data-kind="rest"] .phase { color: var(--pink); }
+  .current { margin-top: 3px; line-height: 1.15; font-size: 1.3rem; font-weight: 760; overflow-wrap: anywhere; }
+  .upcoming { color: #c2d9f1; font-size: .84rem; line-height: 1.3; min-height: 1.3em; margin-top: 12px; }
+  .upcoming[hidden] { display: none; }
+  .upcoming strong { color: #fff; font-weight: 650; }
+  .progress { display: block; width: 100%; height: 5px; margin: 13px 0; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: #46627e; color: var(--lime); }
+  .progress::-webkit-progress-bar { background: #46627e; }
+  .progress::-webkit-progress-value { background: var(--lime); }
+  .progress::-moz-progress-bar { background: var(--lime); }
+  .controls { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px 42px; gap: 6px; }
+  .controls button, .sound { min-height: 42px; padding: 0; border-radius: 10px; border: 1px solid #6d8aa9; background: #294766; color: white; font-weight: 750; }
+  .controls button:not(:disabled):hover, .sound:hover { background: #365979; }
+  .controls .play { background: var(--lime); color: var(--ink); border-color: transparent; }
+  .controls .play:not(:disabled):hover { background: #f4ffca; }
+  .controls .icon { font-size: 1.22rem; }
+  .sound { min-height: 28px; padding: 4px 8px; font-size: .74rem; font-weight: 600; }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 305px;
+    padding: clamp(24px, 5.3vw, 65px);
+    border-radius: 24px;
+    color: white;
+    background: linear-gradient(105deg, #172f49 10%, #336090 58%, #65a2dc 100%);
+  }
+  .hero::before, .hero::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+  }
+  .hero::before {
+    inset: 0;
+    background-image: radial-gradient(circle at center, #fff9 0 1px, transparent 1.6px), radial-gradient(circle at center, #f2eaff94 0 1px, transparent 1.9px), radial-gradient(circle at center, #fff6 0 1.5px, transparent 2px);
+    background-size: 53px 43px, 71px 61px, 117px 87px;
+    background-position: 0 12px, 22px 15px, 71px 63px;
+    mask-image: linear-gradient(95deg, #0003, #000 90%);
+  }
+  .hero::after {
+    width: 96%;
+    height: 82%;
+    right: -42%;
+    bottom: -64%;
+    border-radius: 50%;
+    transform: rotate(-20deg);
+    background: #e0effc;
+    box-shadow: 0 -4px 18px #fff9, 0 -35px 0 -21px #cbdcf68c;
+  }
+  .hero-copy { position: relative; z-index: 1; min-width: 0; }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 5.85vw, 5.15rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -.065em;
+    line-height: .98;
+    text-transform: uppercase;
+    text-shadow: 0 3px 15px #172f4970;
+  }
+  .hero h1 span { display: block; color: var(--lime); }
+  .hero .duration { margin-top: 19px; color: #eff8ff; font-weight: 670; font-size: clamp(.85rem, 1.65vw, 1rem); }
+  .winter-art { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+  .winter-art span { position: absolute; line-height: 1; font-family: "Apple Symbols", "Segoe UI Symbol", sans-serif; }
+  .flake-main { right: 5%; top: -19%; color: #eef8ff; font-size: clamp(180px, 27vw, 380px); transform: rotate(-13deg); opacity: .84; text-shadow: -2px 3px 0 #a3bce0, 8px 15px 25px #112f5f62; }
+  .flake-lavender { bottom: -8%; right: 17%; color: #d5cdff; font-size: clamp(60px, 11vw, 148px); transform: rotate(19deg); opacity: .75; }
+  .flake-small { top: 16%; right: 44%; color: #e9f9ff; font-size: 32px; transform: rotate(18deg); }
+  .flake-bottom { bottom: 12%; right: 7%; color: #edf7ff; font-size: 35px; }
+  .star-lime { top: 12%; right: 16%; color: var(--lime); font-size: 48px; transform: rotate(13deg); }
+  .star-pink { right: 32%; bottom: 22%; color: var(--pink); font-size: 31px; }
+  .star-frost { right: 49%; bottom: 13%; color: #dae8fc; font-size: 21px; }
+  .block, .exercise { border: 1px solid #d5e0ec; border-radius: 17px; }
+  .block {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow: hidden;
+    margin-top: 18px;
+    padding: 18px 20px;
+    background: #fff;
+  }
+  .block > div { min-width: 0; flex: 1; position: relative; }
+  .block > .mark { margin-top: 3px; color: #336090; font-size: 1.35rem; line-height: 1; }
+  .block::after { content: "❄"; color: #65a2dc21; position: absolute; right: 12px; top: -31px; font: 113px/1 "Apple Symbols", "Segoe UI Symbol", sans-serif; pointer-events: none; }
+  .block h2, .main-section h2 { font-family: var(--display); font-style: italic; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.1; font-weight: 850; letter-spacing: -.04em; }
+  .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 5px 12px; flex-wrap: wrap; }
+  .block time { color: var(--muted); font-weight: 730; font-size: .88rem; white-space: nowrap; position: relative; z-index: 1; }
+  .block p { position: relative; line-height: 1.48; margin-top: 5px; color: var(--muted); }
+  .main-section { margin: 24px 0 0; }
+  .section-head { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; margin: 0 3px 11px; }
+  .section-head p { color: var(--muted); font-size: .88rem; }
+  .section-head h2 span { color: #336090; font-style: normal; margin-right: 7px; }
+  .exercises { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .exercise { display: flex; flex-direction: column; padding: 15px 16px; background: #fff; min-width: 0; }
+  .exercise header { display: flex; align-items: center; gap: 9px; }
+  .icon-winter { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 10px; background: #e2effe; color: #336090; font-size: 1.12rem; }
+  .exercise:nth-child(3n + 2) .icon-winter { background: #eee9ff; color: #55418c; }
+  .exercise:nth-child(3n) .icon-winter { background: #eefaC6; color: #445916; }
+  .exercise .coach { font-size: .76rem; color: var(--muted); font-weight: 730; }
+  .exercise h3 { font-size: 1.05rem; line-height: 1.18; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .exercise .movement { margin: 9px 0 0; font-size: .91rem; line-height: 1.45; }
+  .phases { margin: 7px 0 0; padding-left: 1.3rem; font-size: .86rem; line-height: 1.42; }
+  .phases li + li { margin-top: 2px; }
+  .phases li::marker { color: #336090; font-weight: 650; }
+  .alternative {
+    display: flex;
+    gap: 3px 8px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    background: #effbbf;
+    color: #263d13;
+    border-left: 3px solid #88a327;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: .82rem;
+    line-height: 1.36;
+    margin-top: 10px;
+  }
+  .alternative strong { font-weight: 780; }
+  .block .alternative { position: relative; z-index: 1; }
+  [aria-current="step"] { border-color: #487eb1; box-shadow: inset 0 0 0 1px #487eb1; background: #f4f9ff; }
+  .blue-ice { background: #e3f0fd; }
+  .finish { background: #f4f0ff; }
+  .winter-end { color: #487eb1; text-align: center; margin-top: 18px; letter-spacing: .65em; }
+  @media (max-width: 980px) {
+    .layout { padding: 20px 18px 26px; gap: 16px; grid-template-columns: minmax(0, 1fr) 278px; }
+    .hero { min-height: 265px; padding-inline: 24px; }
+    .hero h1 { font-size: clamp(2rem, 5.3vw, 4rem); }
+  }
+  @media (max-width: 760px) {
+    .layout { display: block; padding: 0 12px 23px; }
+    .dock {
+      top: 0;
+      margin: 0 -12px 10px;
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      border: 0;
+      border-radius: 0 0 15px 15px;
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      column-gap: 8px;
+    }
+    .dock-header, .progress, .controls { grid-column: 1 / -1; }
+    .clock { align-self: start; font-size: 2.43rem; margin: 4px 0 0; letter-spacing: -.055em; }
+    .readout { min-width: 0; margin-top: 3px; }
+    .phase { font-size: .61rem; line-height: 1.3; }
+    .current { font-size: 1rem; margin-top: 1px; }
+    .upcoming { grid-column: 2; font-size: .74rem; margin-top: 2px; }
+    .dock-total { font-size: .73rem; }
+    .sound { min-height: 25px; }
+    .progress { margin: 6px 0; height: 4px; }
+    .controls { grid-template-columns: 48px minmax(0, 1fr) 48px 48px; }
+    .controls button { min-height: 38px; }
+    .hero { min-height: 205px; border-radius: 17px; }
+    .hero h1 { font-size: clamp(2rem, 7.75vw, 4.15rem); }
+    .flake-main { right: -3%; font-size: clamp(170px, 33vw, 270px); opacity: .74; top: -12%; }
+  }
+  @media (max-width: 500px) {
+    .exercises { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding: 18px; }
+    .hero .duration { margin-top: 13px; }
+    .block { padding: 14px; }
+  }
+  @media (max-height: 460px) and (min-width: 520px) and (max-width: 760px) {
+    .dock { grid-template-columns: 75px minmax(0, 1fr) minmax(210px, .9fr); }
+    .dock-header, .progress { grid-column: 1 / -1; }
+    .controls { grid-column: 3; grid-row: 2 / span 2; align-self: center; grid-template-columns: 34px minmax(0, 1fr) 34px 34px; }
+    .clock { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+<main class="layout">
+  <aside class="dock" id="timer" aria-label="Таймер тренировки" data-kind="warmup">
+    <div class="dock-header">
+      <p class="dock-heading"><span aria-hidden="true">❄</span>Таймер</p>
+      <p class="dock-total" id="total-remaining">всего 18:00</p>
+      <button class="sound" id="sound" type="button" aria-pressed="true">звук вкл</button>
+    </div>
+    <div class="clock" id="clock" role="timer" aria-label="Осталось в текущей фазе" aria-live="off">3:00</div>
+    <div class="readout" aria-live="polite" aria-atomic="true">
+      <p class="phase" id="phase">разминка</p>
+      <p class="current" id="current">Разминка</p>
+    </div>
+    <p class="upcoming" id="upcoming">дальше · <strong id="next-name">Наряжаем ёлку</strong></p>
+    <progress class="progress" id="progress" aria-label="Прогресс всей тренировки" max="1080" value="0"></progress>
+    <div class="controls">
+      <button class="icon" id="previous" type="button" aria-label="Предыдущая фаза" title="Предыдущая фаза" disabled>‹</button>
+      <button class="play" id="play" type="button">старт</button>
+      <button class="icon" id="next" type="button" aria-label="Следующая фаза" title="Следующая фаза">›</button>
+      <button class="icon" id="reset" type="button" aria-label="Сбросить таймер" title="Сбросить таймер" disabled>↺</button>
+    </div>
+  </aside>
+
+  <article class="plan">
+    <header class="hero">
+      <div class="winter-art" aria-hidden="true">
+        <span class="flake-main">❄</span><span class="flake-lavender">❆</span><span class="flake-small">❄</span>
+        <span class="flake-bottom">❅</span><span class="star-lime">✦</span><span class="star-pink">✧</span><span class="star-frost">✦</span>
+      </div>
+      <div class="hero-copy">
+        <h1>Новогодняя <span>тренировка</span></h1>
+        <p class="duration">18 минут · Лора и Никита</p>
+      </div>
+    </header>
+
+    <section class="block blue-ice" id="warmup" aria-labelledby="warmup-name">
+      <span class="mark" aria-hidden="true">❄</span>
+      <div>
+        <div class="block-head"><h2 id="warmup-name">Разминка</h2><time datetime="PT3M">3 минуты</time></div>
+        <p>ведёт Никита</p>
+      </div>
+    </section>
+
+    <section class="main-section" aria-labelledby="main-name">
+      <div class="section-head">
+        <h2 id="main-name"><span aria-hidden="true">❅</span>Основной блок</h2>
+        <p>10 минут · 45 сек работа / 15 сек реплика и переход</p>
+      </div>
+      <ol class="exercises">
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🎄</span><div><p class="coach">1 · Лора</p><h3>Наряжаем ёлку</h3></div></header>
+          <p class="movement">Присед и вытяжения в разные стороны.</p>
+          <ol class="phases"><li>Опуститься в присед.</li><li>Подняться и потянуться. В повторениях менять направление вытяжения.</li></ol>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">⛸&#xfe0f;</span><div><p class="coach">2 · Никита</p><h3>Конькобежец</h3></div></header>
+          <p class="movement">Перепрыгивания с ноги на ногу.</p>
+          <ol class="phases"><li>Перепрыгнуть на другую ногу.</li><li>Занести свободную ногу за опорную. Повторить в другую сторону.</li></ol>
+          <div class="alternative"><strong>Альтернатива</strong><span>Лора показывает вариант без прыжка.</span></div>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🎁</span><div><p class="coach">3 · Лора</p><h3>Упаковка подарков</h3></div></header>
+          <p class="movement">Боковые выпады.</p>
+          <ol class="phases"><li>Шагнуть в сторону и согнуть опорную ногу.</li><li>Вернуться в исходное положение. Повторить в другую сторону.</li></ol>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🏂</span><div><p class="coach">4 · Никита</p><h3>Сноубордист</h3></div></header>
+          <p class="movement">Прыжок из приседа с разворотом на 180°.</p>
+          <ol class="phases"><li>Опуститься в присед.</li><li>Выпрыгнуть, развернуться на 180° и приземлиться.</li></ol>
+          <div class="alternative"><strong>Альтернатива</strong><span>Лора показывает вариант без прыжка.</span></div>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">❄</span><div><p class="coach">5 · Лора</p><h3>Игра в снежки</h3></div></header>
+          <p class="movement">Ротации корпуса и махи руками.</p>
+          <ol class="phases"><li>Повернуть корпус и сделать мах руками.</li><li>Повторить движение в другую сторону.</li></ol>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🎿</span><div><p class="coach">6 · Никита</p><h3>Лыжник</h3></div></header>
+          <p class="movement">Присед и прыжок в сторону с ногами вместе.</p>
+          <ol class="phases"><li>Поставить ноги вместе и опуститься в присед.</li><li>Прыгнуть в сторону, сохраняя ноги вместе. Повторить.</li></ol>
+          <div class="alternative"><strong>Альтернатива</strong><span>Лора показывает вариант без прыжка.</span></div>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🎄</span><div><p class="coach">7 · Лора</p><h3>Заглядываем под ёлку</h3></div></header>
+          <p class="movement">Отжимания.</p>
+          <ol class="phases"><li>Из упора согнуть руки и опуститься.</li><li>Выпрямить руки и вернуться в упор.</li></ol>
+          <div class="alternative"><strong>Альтернатива</strong><span>Никита показывает альтернативное заглядывание под ёлку.</span></div>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">⛄</span><div><p class="coach">8 · Никита</p><h3>Биатлонист</h3></div></header>
+          <p class="movement">Три прыжка лыжника и переход через планку на пол.</p>
+          <ol class="phases"><li>Сделать 3 прыжка лыжника.</li><li>Одним прыжком отвести ноги назад в планку, затем лечь на пол.</li><li>Вернуться в присед и повторить связку.</li></ol>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">❆</span><div><p class="coach">9 · Лора</p><h3>Снежный ангел</h3></div></header>
+          <p class="movement">Джеки лёжа.</p>
+          <ol class="phases"><li>Лёжа на спине, развести руки и ноги.</li><li>Вернуть руки и ноги в исходное положение.</li></ol>
+          <div class="alternative"><strong>Альтернатива</strong><span>Лора показывает вариант без прыжков.</span></div>
+        </li>
+        <li class="exercise">
+          <header><span class="icon-winter" aria-hidden="true">🛷</span><div><p class="coach">10 · Никита</p><h3>Бобслеист</h3></div></header>
+          <p class="movement">Скручивания на пресс лёжа на спине с прямыми ногами.</p>
+          <ol class="phases"><li>Лечь на спину, выпрямить ноги.</li><li>Потянуть нижние рёбра к тазу и поднять голову, плечи и лопатки. Ладонями можно скользить по внешней стороне бёдер.</li><li>Опуститься и повторить.</li></ol>
+        </li>
+      </ol>
+    </section>
+
+    <section class="block blue-ice" id="massage" aria-labelledby="massage-name">
+      <span class="mark" aria-hidden="true">✦</span>
+      <div>
+        <div class="block-head"><h2 id="massage-name">Массаж пресса</h2><time datetime="PT2M30S">2,5 минуты</time></div>
+        <p>5 кругов по 20 секунд работы и 10 секунд отдыха. Лора объясняет и показывает основной вариант.</p>
+        <div class="alternative"><strong>Альтернатива</strong><span>Никита показывает отклонение назад стоя на коленях.</span></div>
+      </div>
+    </section>
+
+    <section class="block finish" id="cooldown" aria-labelledby="cooldown-name">
+      <span class="mark" aria-hidden="true">❆</span>
+      <div>
+        <div class="block-head"><h2 id="cooldown-name">Заминка</h2><time datetime="PT2M30S">2,5 минуты</time></div>
+        <p>ведёт Лора</p>
+      </div>
+    </section>
+    <div class="winter-end" aria-hidden="true">✧ ❄ ✦ ❅ ✧</div>
+  </article>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const timer = byId('timer');
+  const play = byId('play');
+  const sound = byId('sound');
+  const previous = byId('previous');
+  const next = byId('next');
+  const reset = byId('reset');
+  const progress = byId('progress');
+  const stages = [];
+  let total = 0;
+
+  function addStage(kind, phase, seconds, card) {
+    const title = card.querySelector('h2, h3').textContent;
+    const duration = seconds * 1000;
+    total += duration;
+    stages.push({ kind, phase, title, duration, end: total, card });
+  }
+
+  addStage('warmup', 'подготовка', 180, byId('warmup'));
+  document.querySelectorAll('.exercise').forEach((card, position) => {
+    addStage('work', 'работа · ' + (position + 1) + '/10', 45, card);
+    addStage('transition', 'реплика и переход', 15, card);
+  });
+
+  const massage = byId('massage');
+  for (let round = 1; round <= 5; round += 1) {
+    addStage('work', 'работа · круг ' + round + '/5', 20, massage);
+    addStage('rest', 'отдых · круг ' + round + '/5', 10, massage);
+  }
+  addStage('cooldown', 'восстановление', 150, byId('cooldown'));
+
+  let index = 0;
+  let remaining = stages[0].duration;
+  let deadline = 0;
+  let running = false;
+  let interval = null;
+  let audio = null;
+  let muted = false;
+  let screenLock = null;
+  let screenLockPending = false;
+  let activeCard = null;
+
+  function format(milliseconds) {
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function setText(id, value) {
+    const element = byId(id);
+    if (element.textContent !== value) element.textContent = value;
+  }
+
+  function render() {
+    const stage = stages[index];
+    const finished = !stage;
+    const breakPhase = stage?.kind === 'transition' || stage?.kind === 'rest';
+    const following = stages[index + 1];
+    const upcoming = following?.kind === 'transition' || following?.kind === 'rest' ? stages[index + 2] : following;
+    const totalRemaining = stage ? remaining + total - stage.end : 0;
+
+    timer.dataset.kind = stage?.kind ?? 'done';
+    setText('clock', format(remaining));
+    setText('total-remaining', 'всего ' + format(totalRemaining));
+    setText('phase', stage?.phase ?? 'готово');
+    setText('current', stage?.title ?? 'Тренировка завершена');
+    byId('upcoming').hidden = !upcoming;
+    setText('next-name', upcoming?.title ?? '');
+    progress.value = (total - totalRemaining) / 1000;
+
+    const shownCard = (breakPhase ? upcoming : stage)?.card ?? null;
+    if (shownCard !== activeCard) {
+      activeCard?.removeAttribute('aria-current');
+      shownCard?.setAttribute('aria-current', 'step');
+      activeCard = shownCard;
+    }
+
+    play.textContent = finished ? 'заново' : running ? 'пауза' : remaining < stage.duration ? 'продолжить' : 'старт';
+    previous.disabled = index === 0;
+    next.disabled = finished;
+    reset.disabled = !running && index === 0 && remaining === stages[0].duration;
+  }
+
+  async function readyAudio() {
+    if (muted) return;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      audio ??= new Audio();
+      if (audio.state === 'suspended') await audio.resume();
+    } catch {}
+  }
+
+  // The earlier workout timer's two-note completion cue.
+  function doubleBeep() {
+    if (muted || audio?.state !== 'running') return;
+    const start = audio.currentTime;
+    [680, 880].forEach((frequency, note) => {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      const time = start + note * .16;
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(.0001, time);
+      gain.gain.exponentialRampToValueAtTime(.12, time + .02);
+      gain.gain.exponentialRampToValueAtTime(.0001, time + .13);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(time);
+      oscillator.stop(time + .14);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+      };
+    });
+  }
+
+  async function keepScreenOn() {
+    if (!running || screenLock || screenLockPending || !navigator.wakeLock || document.hidden) return;
+    screenLockPending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (running && !document.hidden) {
+        screenLock = lock;
+        lock.addEventListener('release', () => {
+          if (screenLock === lock) screenLock = null;
+        });
+      } else {
+        await lock.release();
+      }
+    } catch {
+    } finally {
+      screenLockPending = false;
+    }
+  }
+
+  function stop() {
+    running = false;
+    clearInterval(interval);
+    interval = null;
+    const lock = screenLock;
+    screenLock = null;
+    lock?.release().catch(() => {});
+  }
+
+  function tick() {
+    if (!running) return;
+    const now = performance.now();
+    const before = index;
+    while (index < stages.length && now >= deadline) {
+      index += 1;
+      if (stages[index]) deadline += stages[index].duration;
+    }
+    remaining = stages[index] ? deadline - now : 0;
+    if (index === stages.length) stop();
+    if (index !== before) doubleBeep();
+    render();
+  }
+
+  function jumpTo(destination) {
+    index = Math.max(0, Math.min(destination, stages.length));
+    remaining = stages[index]?.duration ?? 0;
+    deadline = performance.now() + remaining;
+    if (!stages[index]) stop();
+    render();
+  }
+
+  play.addEventListener('click', () => {
+    if (running) {
+      tick();
+      stop();
+    } else {
+      readyAudio();
+      if (!stages[index]) jumpTo(0);
+      deadline = performance.now() + remaining;
+      running = true;
+      interval = setInterval(tick, 100);
+      keepScreenOn();
+    }
+    render();
+  });
+
+  previous.addEventListener('click', () => {
+    tick();
+    jumpTo(index - 1);
+    if (running) doubleBeep();
+  });
+  next.addEventListener('click', () => {
+    const before = index;
+    const wasRunning = running;
+    tick();
+    if (index !== before) return;
+    jumpTo(index + 1);
+    if (wasRunning) doubleBeep();
+  });
+  reset.addEventListener('click', () => {
+    stop();
+    jumpTo(0);
+  });
+
+  sound.addEventListener('click', async () => {
+    muted = !muted;
+    sound.textContent = muted ? 'звук выкл' : 'звук вкл';
+    sound.setAttribute('aria-pressed', String(!muted));
+    if (!muted) {
+      await readyAudio();
+      doubleBeep();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      tick();
+      keepScreenOn();
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
