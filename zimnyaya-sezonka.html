@@ -29,7 +29,7 @@
   [hidden] { display: none !important; }
   body, h1, h2, h3, p { margin: 0; }
   button, select { font: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; opacity: .48; }
   :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
   .shell { width: min(100%, 1180px); margin-inline: auto; padding: 26px 24px 52px; }
@@ -102,6 +102,7 @@
   }
   .panel-heading h2 { font-size: clamp(1.35rem, 3vw, 2.15rem); line-height: 1.12; letter-spacing: -.04em; }
   .roles { margin-top: 6px; font-size: .87rem; color: var(--muted); }
+  .program-day { margin-top: 3px; color: #4b27ae; font-size: .83rem; font-weight: 750; }
   .panel-note { margin: 0 0 12px; padding: 11px 14px; border-left: 3px solid var(--purple); background: #f0edf8; border-radius: 5px; font-size: .9rem; }
   .plan h3 { line-height: 1.2; }
   .section-head { margin: 16px 0 8px; font-size: 1.1rem; }
@@ -127,6 +128,17 @@
   .exercise p, .block p, .block li { font-size: .91rem; }
   .exercise p, .block p { margin-top: 6px; }
   .exercise .timing, .block .timing { color: var(--muted); font-size: .75rem; font-weight: 700; margin-top: 4px; }
+  .exercise .alternative {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    margin-top: 10px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border-left: 3px solid #7b8f3b;
+    background: #f2f9d8;
+    font-size: .83rem;
+  }
   .block { margin: 10px 0; background: #eef7fb; }
   .block.cooldown { background: #f1edff; }
   .block ul { margin: 7px 0 0; padding-left: 1.2em; }
@@ -150,6 +162,7 @@
   .clock { font-size: clamp(3.5rem, 5.5vw, 4.5rem); line-height: 1; font-weight: 780; font-variant-numeric: tabular-nums; margin: 8px 0; }
   .phase { color: var(--lime); font-size: .73rem; font-weight: 790; text-transform: uppercase; }
   .dock[data-kind="explain"] .phase { color: var(--pink); }
+  .dock[data-kind="switch"] .phase { color: var(--blue); }
   .current { font-size: 1.18rem; font-weight: 760; line-height: 1.18; overflow-wrap: anywhere; }
   .upcoming { color: #e5dcff; font-size: .79rem; margin-top: 7px; }
   .upcoming strong { color: white; }
@@ -157,7 +170,7 @@
   .progress::-webkit-progress-bar { background: #514962; }
   .progress::-webkit-progress-value { background: var(--lime); }
   .progress::-moz-progress-bar { background: var(--lime); }
-  .controls { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px 42px; gap: 6px; }
+  .controls { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px 38px; gap: 6px; }
   .controls button, .sound-tools select, .sound-tools button {
     min-height: 41px;
     padding: 0 3px;
@@ -169,7 +182,14 @@
   }
   .dock :focus-visible { outline-color: var(--lime); }
   .controls button:not(:disabled):hover, .sound-tools button:not(:disabled):hover { border-color: var(--lime); }
-  .controls .play { background: var(--lime); border-color: transparent; color: var(--ink); }
+  .controls .play {
+    min-height: 56px;
+    white-space: nowrap;
+    background: var(--lime);
+    border-color: transparent;
+    color: var(--ink);
+  }
+  .controls .play:active { filter: brightness(.92); }
   .controls .icon { font-size: 1.22rem; }
   .timer-plan { color: #e5dcff; font-size: .75rem; margin-top: 8px; }
   .sound-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; font-size: .74rem; }
@@ -223,6 +243,7 @@
   }
   .timer-screen .dock[data-kind="explain"] { --fill: var(--lavender); --spent: var(--lilac); }
   .timer-screen .dock[data-kind="warmup"] { --fill: var(--blue); --spent: #eaf7fb; }
+  .timer-screen .dock[data-kind="switch"] { --fill: var(--pink); --spent: #fff0fd; }
   .timer-screen .dock[data-kind="cooldown"] { --fill: #2b438d; --spent: #222746; --clock-ink: white; }
   .timer-screen .dock[data-kind="done"] { --fill: var(--lilac); --spent: var(--lilac); }
   .timer-screen .dock::before {
@@ -260,13 +281,13 @@
     margin: 0;
     font-size: clamp(3.5rem, min(20vw, 27vh), 14rem);
   }
-  .timer-screen .phase, .timer-screen .dock[data-kind="explain"] .phase, .timer-screen .upcoming,
+  .timer-screen .dock .phase, .timer-screen .upcoming,
   .timer-screen .upcoming strong, .timer-screen .timer-plan { color: inherit; }
   .timer-screen .readout { order: -1; align-self: auto; }
   .timer-screen .current { font-size: clamp(1.3rem, 4.1vw, 3.1rem); }
-  .timer-screen .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .timer-screen .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) repeat(2, minmax(0, 1fr)); }
   .timer-screen .controls button { min-height: clamp(42px, 8vh, 68px); font-size: clamp(.85rem, 2vw, 1.25rem); }
-  .timer-screen .controls .play { color: white; background: var(--ink); }
+  .timer-screen .controls .play { min-height: clamp(56px, 9vh, 76px); color: white; background: var(--ink); }
   .timer-screen .transport { display: none; }
   .timer-screen .transport-label { display: inline; }
   .transport-label { display: none; }
@@ -376,12 +397,12 @@
         </div>
         <p class="upcoming" id="upcoming">Дальше · <strong id="next-name"></strong></p>
       </div>
-      <progress class="progress" id="progress" aria-label="Прогресс заданных интервалов" max="1" value="0"></progress>
+      <progress class="progress" id="progress" aria-label="Прогресс тренировки" max="1" value="0"></progress>
       <div class="controls">
         <button class="icon" id="previous" type="button" aria-label="Предыдущая фаза" title="Предыдущая фаза"><span class="transport" aria-hidden="true">‹</span><span class="transport-label">Назад</span></button>
         <button class="play" id="play" type="button">Старт</button>
         <button class="icon" id="next" type="button" aria-label="Следующая фаза" title="Следующая фаза"><span class="transport" aria-hidden="true">›</span><span class="transport-label">Далее</span></button>
-        <button class="icon" id="reset" type="button" aria-label="Сбросить таймер" title="Сбросить таймер"><span class="transport" aria-hidden="true">↺</span><span class="transport-label">Сбросить</span></button>
+        <button class="icon" id="reset" type="button" aria-label="Сбросить таймер" title="Сбросить таймер"><span class="transport" aria-hidden="true">↺</span><span class="transport-label">Сброс</span></button>
       </div>
       <p class="timer-plan" id="timer-plan"></p>
       <div class="sound-tools">
@@ -396,125 +417,133 @@
       <p class="audio-status" id="audio-status" role="status"></p>
     </aside>
 
-    <article id="nikita-utro" class="plan" role="tabpanel" aria-labelledby="tab-nikita-utro" tabindex="0" data-timer-plan="Круги лопатками 30 с на сторону · отжимания 1 мин на постановку">
+    <article id="nikita-utro" class="plan" role="tabpanel" aria-labelledby="tab-nikita-utro" tabindex="0" data-timer-plan="Разминка 3:00 · 5 × (20 с объяснение → 60 с выполнение) · заминка 0:20">
       <header class="panel-heading">
         <h2>Утро · Никита + Лора</h2>
         <p class="roles">Никита ведёт · Лора на бэке</p>
+        <p class="program-day">Неделя 3 · день 3</p>
       </header>
-      <p class="panel-note">В начале тренировки держим руки на весу, параллельно полу. Для этапов без заданного времени — ручной переход.</p>
+      <p class="panel-note">В первых упражнениях держим руки на весу, параллельно полу.</p>
+      <section class="block" data-kind="warmup" data-stage="180">
+        <h3>Разминка</h3>
+        <p class="timing">3:00</p>
+      </section>
       <h3 class="section-head">Упражнения</h3>
       <ol class="exercises">
-        <li class="exercise" data-stage="30" data-slot="1">
-          <header><span class="number" aria-hidden="true">1</span><h3>Круг лопаткой · первая сторона</h3></header>
-          <p class="timing">30 с</p>
-          <p>Вытянуть руки в стороны параллельно полу. Сделать круговое движение одной лопаткой, удерживая руки на весу.</p>
+        <li class="exercise" data-stage="20 30 30" data-slot="1">
+          <header><span class="number" aria-hidden="true">1</span><h3>Круги лопаткой</h3></header>
+          <p class="timing">20 с объяснение → 30 с на сторону · сигнал смены</p>
+          <p>Вытянуть руки в стороны параллельно полу. Первые 30 секунд делать круги одной лопаткой, по сигналу сменить сторону. Руки остаются на весу.</p>
         </li>
-        <li class="exercise" data-stage="30" data-slot="2">
-          <header><span class="number" aria-hidden="true">2</span><h3>Круг лопаткой · вторая сторона</h3></header>
-          <p class="timing">30 с</p>
-          <p>Сменить сторону. Руки по-прежнему на весу, параллельно полу.</p>
-        </li>
-        <li class="exercise" data-stage="manual" data-slot="3">
-          <header><span class="number" aria-hidden="true">3</span><h3>Внутренняя и внешняя ротация рук</h3></header>
-          <p class="timing">Ручной переход</p>
+        <li class="exercise" data-stage="20 60" data-slot="2">
+          <header><span class="number" aria-hidden="true">2</span><h3>Внутренняя и внешняя ротация рук</h3></header>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Руки вытянуты в стороны параллельно полу. Начать движение от ладоней и чередовать вращение рук внутрь и наружу.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="4">
-          <header><span class="number" aria-hidden="true">4</span><h3>Ротация позвоночника с подъёмом рук</h3></header>
-          <p class="timing">Ручной переход</p>
+        <li class="exercise" data-stage="20 60" data-slot="3">
+          <header><span class="number" aria-hidden="true">3</span><h3>Ротация позвоночника с подъёмом рук</h3></header>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Вытянуть прямые руки в стороны. Повернуть корпус и поднять прямые руки вверх.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="5">
-          <header><span class="number" aria-hidden="true">5</span><h3>Боковой наклон с подъёмом колена</h3></header>
-          <p class="timing">Ручной переход</p>
+        <li class="exercise" data-stage="20 60" data-slot="4">
+          <header><span class="number" aria-hidden="true">4</span><h3>Боковой наклон со сгибанием колена</h3></header>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Поднять одну руку и наклониться вбок. Согнуть одноимённую ногу в колене и бедре. Вторую руку провести через сторону от бедра до параллели с полом. Чередовать руки.</p>
         </li>
-        <li class="exercise" data-stage="60" data-slot="6">
-          <header><span class="number" aria-hidden="true">6</span><h3>Отжимания · первая постановка</h3></header>
-          <p class="timing">60 с</p>
-          <p>Поставить одну руку чуть впереди, вторую позади. Отжиматься с этой постановкой.</p>
-        </li>
-        <li class="exercise" data-stage="60" data-slot="7">
-          <header><span class="number" aria-hidden="true">7</span><h3>Отжимания · вторая постановка</h3></header>
-          <p class="timing">60 с</p>
-          <p>Поменять руки местами и повторить отжимания.</p>
+        <li class="exercise" data-stage="20 60" data-slot="5">
+          <header><span class="number" aria-hidden="true">5</span><h3>Отжимания с разной постановкой рук</h3></header>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
+          <p>Поставить одну руку чуть впереди, вторую позади. После отжимания сразу поменять руки местами по диагонали и повторить. Чередовать постановку в течение всего интервала.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Подбери альтернативу.</span></p>
         </li>
       </ol>
+      <section class="block cooldown" data-kind="cooldown" data-stage="20">
+        <h3>Заминка</h3>
+        <p class="timing">0:20</p>
+      </section>
     </article>
 
-    <article id="nikita-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-nikita-osnovnaya" tabindex="0" data-timer-plan="Секундомер · переходы вручную" hidden>
+    <article id="nikita-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-nikita-osnovnaya" tabindex="0" data-timer-plan="Разминка 3:00 · 12 × (20 с объяснение → 60 с выполнение) · заминка 1:00" hidden>
       <header class="panel-heading">
         <h2>Основная · Никита + Лора</h2>
         <p class="roles">Никита ведёт · Лора на бэке</p>
+        <p class="program-day">Неделя 3 · день 3</p>
       </header>
-      <p class="panel-note">Точные интервалы уточняются. Таймер считает время текущего этапа, перейти к следующему можно кнопкой ›.</p>
+      <section class="block" data-kind="warmup" data-stage="180">
+        <h3>Разминка</h3>
+        <p class="timing">3:00</p>
+      </section>
       <h3 class="section-head">Упражнения</h3>
       <ol class="exercises">
-        <li class="exercise" data-stage="manual" data-slot="1">
+        <li class="exercise" data-stage="20 60" data-slot="1">
           <header><span class="number" aria-hidden="true">1</span><h3>Из позы ребёнка в полупланку</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Перекатываться из позы ребёнка в полупланку и обратно. Одну руку вести по кругу вперёд и назад в ритме дыхания.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Покажи альтернативу.</span></p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="2">
+        <li class="exercise" data-stage="20 60" data-slot="2">
           <header><span class="number" aria-hidden="true">2</span><h3>Из позы ребёнка в полупланку · другая сторона</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Повторить перекаты с круговым движением другой руки, сохраняя ритм дыхания.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Покажи альтернативу на другую сторону.</span></p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="3">
+        <li class="exercise" data-stage="20 60" data-slot="3">
           <header><span class="number" aria-hidden="true">3</span><h3>Подшаг с раскрытием грудной клетки</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Подшагнуть стопой к внешней стороне одноимённой руки. Вытянуть корпус вверх, свести лопатки и поднять грудную клетку. Чередовать ноги.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Вариант с опорой на колено.</span></p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="4">
+        <li class="exercise" data-stage="20 60" data-slot="4">
           <header><span class="number" aria-hidden="true">4</span><h3>Из кошки в собаку мордой вниз</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Начать из положения на четвереньках с одной ногой на весу. Плавно и медленно поднять таз в собаку мордой вниз, удерживая ногу на весу.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Вариант с опорой на предплечья.</span></p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="5">
+        <li class="exercise" data-stage="20 60" data-slot="5">
           <header><span class="number" aria-hidden="true">5</span><h3>Из кошки в собаку мордой вниз · другая сторона</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Повторить плавный подъём с другой ногой на весу.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="6">
+        <li class="exercise" data-stage="20 60" data-slot="6">
           <header><span class="number" aria-hidden="true">6</span><h3>Пловец</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Лёжа на животе, выполнять движения руками, как в плавании, включая мышцы спины.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="7">
+        <li class="exercise" data-stage="20 60" data-slot="7">
           <header><span class="number" aria-hidden="true">7</span><h3>Из сфинкса в планку с колен</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Из сфинкса подняться в планку с опорой на колени и предплечья через сгибание позвоночника.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="8">
+        <li class="exercise" data-stage="20 60" data-slot="8">
           <header><span class="number" aria-hidden="true">8</span><h3>Открытие книги лёжа на боку</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Лечь на бок. Открыть верхнюю руку назад, поворачивая грудную клетку вслед за ней. Вернуться в исходное положение.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="9">
+        <li class="exercise" data-stage="20 60" data-slot="9">
           <header><span class="number" aria-hidden="true">9</span><h3>Открытие книги · другая сторона</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Перевернуться на другой бок и повторить раскрытие грудной клетки.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="10">
+        <li class="exercise" data-stage="20 60" data-slot="10">
           <header><span class="number" aria-hidden="true">10</span><h3>Из планки на предплечьях в боковую</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Из планки на предплечьях развернуться в боковую планку с опорой на предплечье, затем вернуться в центр.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="11">
+        <li class="exercise" data-stage="20 60" data-slot="11">
           <header><span class="number" aria-hidden="true">11</span><h3>Расслабление и вытяжение рук</h3></header>
-          <p class="timing">Ручной переход</p>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
           <p>Снять нагрузку с рук, расслабить их и мягко вытянуть.</p>
         </li>
-        <li class="exercise" data-stage="manual" data-slot="12">
-          <header><span class="number" aria-hidden="true">12</span><h3>Усложнённые отжимания</h3></header>
-          <p class="timing">Вариант уточняет Никита · ручной переход</p>
-          <p>Никита, подбери усложнённый вариант и покажи его перед выполнением.</p>
+        <li class="exercise" data-stage="20 60" data-slot="12">
+          <header><span class="number" aria-hidden="true">12</span><h3>Отжимания с хлопком за спиной</h3></header>
+          <p class="timing">20 с объяснение → 60 с выполнение</p>
+          <p>В верхней точке отжимания выполнить хлопок за спиной.</p>
+          <p class="alternative"><strong>Бэк · Лора</strong><span>Подбери альтернативу.</span></p>
         </li>
       </ol>
-      <section class="block cooldown" data-kind="cooldown" data-stage="manual">
+      <section class="block cooldown" data-kind="cooldown" data-stage="60">
         <h3>Заминка</h3>
-        <p class="timing">Ручной переход</p>
-        <p>Движения и продолжительность уточняются.</p>
+        <p class="timing">1:00</p>
       </section>
     </article>
 
@@ -522,6 +551,7 @@
       <header class="panel-heading">
         <h2>Утро · Зарина + Саша</h2>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
+        <p class="program-day">Неделя 2 · день 1</p>
       </header>
       <p class="panel-note">Ждём тренировки от Зарины.</p>
     </article>
@@ -530,14 +560,16 @@
       <header class="panel-heading">
         <h2>Основная · Зарина + Саша</h2>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
+        <p class="program-day">Неделя 2 · день 1</p>
       </header>
       <p class="panel-note">Ждём тренировки от Зарины.</p>
     </article>
 
-    <article id="sasha-utro" class="plan" role="tabpanel" aria-labelledby="tab-sasha-utro" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка вручную" hidden>
+    <article id="sasha-utro" class="plan" role="tabpanel" aria-labelledby="tab-sasha-utro" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка 2:40" hidden>
       <header class="panel-heading">
         <h2>Утро · Саша + Зарина</h2>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
+        <p class="program-day">Неделя 1 · день 3</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="180">
         <h3>Разминка</h3>
@@ -574,17 +606,17 @@
           <p>Сесть с согнутыми коленями, потянуть стопы на себя и выпрямить спину. Скользить руками по воображаемой стене позади, затем наклонить руки вперёд и вернуться.</p>
         </li>
       </ol>
-      <section class="block cooldown" data-kind="cooldown" data-stage="manual">
+      <section class="block cooldown" data-kind="cooldown" data-stage="160">
         <h3>Заминка</h3>
-        <p class="timing">Ручной переход</p>
-        <p>Движения и продолжительность уточняются.</p>
+        <p class="timing">2:40</p>
       </section>
     </article>
 
-    <article id="sasha-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-sasha-osnovnaya" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка вручную" hidden>
+    <article id="sasha-osnovnaya" class="plan" role="tabpanel" aria-labelledby="tab-sasha-osnovnaya" tabindex="0" data-timer-plan="Разминка 3:00 · 20 с объяснение → 45 с выполнение · заминка 2:55" hidden>
       <header class="panel-heading">
         <h2>Основная · Саша + Зарина</h2>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
+        <p class="program-day">Неделя 1 · день 3</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="180">
         <h3>Разминка</h3>
@@ -629,6 +661,7 @@
           <header><span class="number" aria-hidden="true">6</span><h3>Отжимания из позы ребёнка</h3></header>
           <p class="timing">20 с объяснение → 45 с выполнение</p>
           <p>Из позы ребёнка перейти в отжимание, ведя позвоночник по дуге. Вернуться в позу ребёнка.</p>
+          <p class="alternative"><strong>Бэк · Зарина</strong><span>Возможно, понадобится альтернатива.</span></p>
         </li>
         <li class="exercise" data-stage="20 45" data-slot="7">
           <header><span class="number" aria-hidden="true">7</span><h3>Грудной отдел в позе ребёнка</h3></header>
@@ -654,21 +687,22 @@
           <header><span class="number" aria-hidden="true">11</span><h3>Планка</h3></header>
           <p class="timing">20 с объяснение → 45 с выполнение</p>
           <p>Принять положение планки и удерживать корпус в одной линии.</p>
+          <p class="alternative"><strong>Бэк · Зарина</strong><span>Покажи планку на предплечьях.</span></p>
         </li>
         <li class="exercise" data-stage="20 45" data-slot="12">
-          <header><span class="number" aria-hidden="true">12</span><h3>Из четверенек в позу ребёнка · нога в сторону</h3></header>
+          <header><span class="number" aria-hidden="true">12</span><h3>В позу ребёнка и обратно · нога в сторону</h3></header>
           <p class="timing">20 с объяснение → 45 с выполнение</p>
-          <p>Встать на четвереньки, одну ногу вытянуть в сторону. Опустить таз к пятке опорной ноги и вернуться на четвереньки.</p>
+          <p>Начать из четырёх точек опоры и вытянуть одну ногу в сторону. Опустить таз к пятке опорной ноги и вернуться в четыре точки опоры.</p>
         </li>
         <li class="exercise" data-stage="20 45" data-slot="13">
-          <header><span class="number" aria-hidden="true">13</span><h3>Из четверенек в позу ребёнка · другая сторона</h3></header>
+          <header><span class="number" aria-hidden="true">13</span><h3>В позу ребёнка и обратно · другая сторона</h3></header>
           <p class="timing">20 с объяснение → 45 с выполнение</p>
-          <p>Вытянуть в сторону другую ногу. Опустить таз и вернуться на четвереньки.</p>
+          <p>Вытянуть в сторону другую ногу. Опустить таз и вернуться в четыре точки опоры.</p>
         </li>
       </ol>
-      <section class="block cooldown" data-kind="cooldown" data-stage="manual">
+      <section class="block cooldown" data-kind="cooldown" data-stage="175">
         <h3>Заминка</h3>
-        <p class="timing">Ручной переход</p>
+        <p class="timing">2:55</p>
         <p>Собака мордой вниз → переход в положение сидя → вытяжение.</p>
       </section>
     </article>
@@ -2315,7 +2349,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   let selectedTab = null;
   let session = null;
   let activeCard = null;
-  let anchor = 0;
+  let deadline = 0;
   let running = false;
   let interval = null;
   let audio = null;
@@ -2332,24 +2366,28 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   function createSession(panel) {
     const cards = [...panel.querySelectorAll('[data-stage]')];
     const exerciseCount = panel.querySelectorAll('[data-slot]').length;
-    const labels = { warmup: 'Разминка', cooldown: 'Заминка', explain: 'Объяснение', work: 'Выполнение' };
+    const labels = {
+      warmup: 'Разминка', cooldown: 'Заминка', explain: 'Объяснение',
+      work: 'Выполнение', switch: 'Смена стороны',
+    };
+    const exercisePhases = ['explain', 'work', 'switch'];
     let total = 0;
     const stages = cards.flatMap(card => {
-      const lengths = card.dataset.stage.split(' ');
-      return lengths.map((length, position) => {
-        const kind = card.dataset.kind ?? (lengths.length > 1 && position === 0 ? 'explain' : 'work');
-        const duration = length === 'manual' ? null : Number(length) * 1000;
-        const phase = [labels[kind], card.dataset.slot && card.dataset.slot + '/' + exerciseCount,
-          duration === null && 'вручную'].filter(Boolean).join(' · ');
-        total += duration ?? 0;
-        return { title: card.querySelector('h3').textContent, card, kind, duration, phase, end: total };
+      const title = card.querySelector('h3').textContent;
+      return card.dataset.stage.split(' ').map((seconds, position) => {
+        const kind = card.dataset.kind ?? exercisePhases[position];
+        const label = labels[kind];
+        const phase = card.dataset.slot ? label + ' · ' + card.dataset.slot + '/' + exerciseCount : label;
+        const duration = Number(seconds) * 1000;
+        total += duration;
+        return { title, card, kind, label, duration, phase, end: total };
       });
     });
-    return { stages, total, index: 0, time: stages[0]?.duration ?? 0 };
+    return { stages, total, index: 0, time: stages[0].duration, started: false };
   }
 
-  function format(milliseconds, countdown = true) {
-    const seconds = (countdown ? Math.ceil : Math.floor)(Math.max(0, milliseconds) / 1000);
+  function format(milliseconds) {
+    const seconds = Math.ceil(Math.max(0, milliseconds) / 1000);
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
 
@@ -2363,22 +2401,19 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const stage = currentStage();
     const done = !stage;
     const nextStage = session.stages[session.index + 1];
-    const timedRemaining = stage ? session.total - stage.end + (stage.duration === null ? 0 : session.time) : 0;
-    const untouched = session.index === 0 && session.time === (session.stages[0].duration ?? 0);
+    const timedRemaining = stage ? session.total - stage.end + session.time : 0;
 
     timer.dataset.kind = stage?.kind ?? 'done';
-    const phaseLeft = !stage || stage.duration === null ? 100 : 100 * session.time / stage.duration;
+    const phaseLeft = stage ? 100 * session.time / stage.duration : 0;
     timer.style.setProperty('--phase-left', phaseLeft + '%');
-    setText('clock', format(session.time, stage?.duration !== null));
-    setText('total-remaining', session.total
-      ? 'Интервалы · ' + format(timedRemaining)
-      : 'Ручные переходы');
+    setText('clock', format(session.time));
+    setText('total-remaining', 'До конца · ' + format(timedRemaining));
     setText('phase', stage?.phase ?? 'Готово');
     setText('current', stage?.title ?? 'Тренировка завершена');
     byId('upcoming').hidden = !nextStage;
-    setText('next-name', nextStage?.card === stage?.card ? 'Выполнение' : nextStage?.title ?? '');
-    progress.hidden = !session.total;
-    progress.max = session.total || 1;
+    const upcoming = nextStage && (nextStage.card === stage.card ? nextStage.label : nextStage.title);
+    setText('next-name', upcoming ?? '');
+    progress.max = session.total;
     progress.value = session.total - timedRemaining;
 
     const card = stage?.card ?? null;
@@ -2387,11 +2422,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       card?.setAttribute('aria-current', 'step');
       activeCard = card;
     }
-    const pausedPartway = stage && session.time !== (stage.duration ?? 0);
-    play.textContent = done ? 'Заново' : running ? 'Пауза' : pausedPartway ? 'Продолжить' : 'Старт';
+    setText('play', done ? 'Заново' : running ? 'Пауза' : session.started ? 'Продолжить' : 'Старт');
     previous.disabled = session.index === 0;
     next.disabled = done;
-    reset.disabled = !running && untouched;
+    reset.disabled = !session.started && session.index === 0;
   }
 
   function preferPlayback() {
@@ -2500,22 +2534,17 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     lock?.release().catch(() => {});
   }
 
-  function setAnchor(now) {
-    const stage = currentStage();
-    anchor = now + (stage.duration === null ? -session.time : session.time);
-  }
-
   function tick(withCue = true) {
     if (!running) return;
     const now = performance.now();
     const before = session.index;
     let stage = currentStage();
-    while (stage && stage.duration !== null && now >= anchor) {
+    while (stage && now >= deadline) {
       session.index += 1;
       stage = currentStage();
-      anchor += stage?.duration ?? 0;
+      deadline += stage?.duration ?? 0;
     }
-    session.time = stage ? Math.max(0, stage.duration === null ? now - anchor : anchor - now) : 0;
+    session.time = stage ? deadline - now : 0;
     if (!stage) stop();
     if (withCue && session.index !== before) playCue();
     render();
@@ -2525,7 +2554,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     session.index = Math.max(0, Math.min(index, session.stages.length));
     const stage = currentStage();
     session.time = stage?.duration ?? 0;
-    if (stage) setAnchor(performance.now());
+    if (stage) deadline = performance.now() + session.time;
     else stop();
     render();
   }
@@ -2576,12 +2605,14 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
   play.addEventListener('click', () => {
     if (running) {
-      tick();
+      tick(false);
       stop();
+      stopCue();
     } else {
       readyAudio();
       if (!currentStage()) jumpTo(0);
-      setAnchor(performance.now());
+      deadline = performance.now() + session.time;
+      session.started = true;
       running = true;
       interval = setInterval(tick, 100);
       keepScreenOn();
@@ -2603,6 +2634,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   reset.addEventListener('click', () => {
     stop();
     stopCue();
+    session.started = false;
     jumpTo(0);
   });
 
