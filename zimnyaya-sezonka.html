@@ -167,6 +167,8 @@
     box-shadow: 0 10px 24px #17152022;
   }
   .dock-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: .76rem; color: #e5dcff; }
+  .timer-times { line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .timer-times #total-duration { font-weight: 760; }
   .timer-stage { display: contents; }
   .dock-heading { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
   .clock { font-size: clamp(3.5rem, 5.5vw, 4.5rem); line-height: 1; font-weight: 780; font-variant-numeric: tabular-nums; margin: 8px 0; }
@@ -202,6 +204,21 @@
   .controls .play:active { filter: brightness(.92); }
   .controls .icon { font-size: 1.22rem; }
   .timer-plan { color: #e5dcff; font-size: .75rem; margin-top: 8px; }
+  .timer-options { margin-top: 8px; }
+  .timer-options .timer-plan { margin-top: 4px; }
+  .edit-timer {
+    min-height: 42px;
+    padding: 4px 10px;
+    border: 1px solid #9882cc;
+    border-radius: 8px;
+    background: #362e45;
+    color: white;
+    font-size: .83rem;
+    font-weight: 740;
+  }
+  .edit-timer:hover { border-color: var(--lime); }
+  .timer-notice { font-size: .75rem; margin-top: 4px; }
+  .timer-notice:empty { display: none; }
   .sound-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; font-size: .74rem; }
   .sound-tools select, .sound-tools button { min-height: 32px; padding: 4px 6px; font-size: .74rem; }
   .audio-status { margin-top: 4px; color: var(--pink); font-size: .74rem; }
@@ -219,7 +236,7 @@
     white-space: nowrap;
   }
   .exit-screen { display: none; }
-  body:has(.timer-screen[open]) { overflow: hidden; }
+  body:has(.timer-screen[open], .timer-editor[open]) { overflow: hidden; }
   .timer-screen {
     width: 100%;
     max-width: none;
@@ -303,6 +320,78 @@
   .transport-label { display: none; }
   .timer-screen .audio-status { color: inherit; }
   .timer-screen :focus-visible { outline-color: currentColor; }
+  .timer-editor {
+    width: min(510px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .timer-editor::backdrop { background: #17152099; }
+  .timer-editor form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: inherit; }
+  .editor-head, .editor-fields, .editor-footer { padding: 13px clamp(11px, 4vw, 20px); }
+  .editor-head { background: var(--lilac); }
+  .editor-head h2 { font-size: 1.25rem; line-height: 1.15; }
+  .editor-head p, .editor-hint { font-size: .82rem; }
+  .editor-head p { margin-top: 4px; color: var(--muted); }
+  .editor-fields { overflow: auto; }
+  .editor-hint { color: var(--muted); margin-bottom: 7px; }
+  .editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.3rem;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0;
+    font-size: .86rem;
+  }
+  .editor-row input {
+    width: 100%;
+    height: 42px;
+    padding: 4px 7px;
+    border: 1px solid #9f90bc;
+    border-radius: 7px;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .editor-row input[aria-invalid="true"] { border: 2px solid #993526; }
+  .editor-exercises { margin-top: 9px; border-top: 1px solid var(--line); }
+  .editor-exercises summary { min-height: 42px; padding: 9px 0; cursor: pointer; font-size: .91rem; font-weight: 750; }
+  .editor-exercise { padding: 6px 0; border-top: 1px solid var(--line); }
+  .editor-exercise h3 { font-size: .85rem; }
+  .editor-exercise-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .editor-exercise-actions button {
+    min-height: 40px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--lilac);
+    color: var(--ink);
+    font-size: .79rem;
+    font-weight: 700;
+  }
+  .editor-extra { padding: 8px; margin-top: 6px; border-radius: 8px; background: #f0edf8; }
+  .editor-extra .extra-name { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .editor-footer { border-top: 1px solid var(--line); background: white; }
+  .editor-total { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .editor-error { font-size: .8rem; color: #903027; }
+  .editor-error:empty { display: none; }
+  .editor-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .editor-actions button {
+    min-height: 44px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: .83rem;
+    font-weight: 740;
+  }
+  .editor-actions .save-settings { flex: 1; min-width: 92px; background: var(--lime); border-color: #778838; }
 
   .shoot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .shoot-card { padding: 16px; font-size: .92rem; }
@@ -342,14 +431,14 @@
       grid-template-columns: 82px minmax(0, 1fr);
       column-gap: 8px;
     }
-    .dock-header, .progress, .controls, .timer-plan, .sound-tools, .audio-status { grid-column: 1 / -1; }
+    .dock-header, .progress, .controls, .timer-options, .sound-tools, .audio-status { grid-column: 1 / -1; }
     .clock { font-size: 2.25rem; margin: 4px 0 0; }
     .readout { align-self: center; }
     .current { font-size: 1rem; }
     .phase, .dock-header { font-size: .68rem; }
     .upcoming { grid-column: 2; margin-top: 2px; font-size: .72rem; }
     .progress { margin: 6px 0; height: 4px; }
-    .timer-plan, .sound-tools { margin-top: 5px; }
+    .timer-options, .sound-tools { margin-top: 5px; }
     .shoot-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 540px) {
@@ -395,7 +484,10 @@
     <aside class="dock" id="timer" aria-label="Таймер тренировки" hidden>
       <div class="dock-header">
         <p class="dock-heading">Таймер</p>
-        <p id="total-remaining"></p>
+        <div class="timer-times">
+          <p id="total-duration"></p>
+          <p id="total-remaining"></p>
+        </div>
         <button class="expand" id="expand-timer" type="button" aria-haspopup="dialog">На весь экран</button>
         <button class="exit-screen" id="exit-screen" type="button">К тренировке</button>
       </div>
@@ -414,7 +506,11 @@
         <button class="icon" id="next" type="button" aria-label="Следующая фаза" title="Следующая фаза"><span class="transport" aria-hidden="true">›</span><span class="transport-label">Далее</span></button>
         <button class="icon" id="reset" type="button" aria-label="Сбросить таймер" title="Сбросить таймер"><span class="transport" aria-hidden="true">↺</span><span class="transport-label">Сброс</span></button>
       </div>
-      <p class="timer-plan" id="timer-plan"></p>
+      <div class="timer-options">
+        <button class="edit-timer" id="edit-timer" type="button" aria-haspopup="dialog">Редактировать таймер</button>
+        <p class="timer-plan" id="timer-plan"></p>
+        <p class="timer-notice" id="timer-notice" role="status"></p>
+      </div>
       <div class="sound-tools">
         <label for="sound">Звук</label>
         <select id="sound">
@@ -750,7 +846,7 @@
       <section class="block cooldown" data-kind="cooldown" data-stage="80">
         <h3>Заминка сидя</h3>
         <p class="timing">1:20</p>
-        <p>В заметке Зарины на заминку отведено 2:00. В таймере 1:20, чтобы вся тренировка уложилась в 10:00.</p>
+        <p>В заметке Зарины на заминку отведено 2:00. Исходная настройка таймера — 1:20, чтобы тренировка уложилась в 10:00.</p>
       </section>
     </article>
 
@@ -778,11 +874,13 @@
           <header><span class="number" aria-hidden="true">1</span><h3>Боковой выпад с касанием пола рукой</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Сделать боковой выпад и коснуться пола рукой.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Потянись рукой к полу без касания.</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="2">
           <header><span class="number" aria-hidden="true">2</span><h3>Боковой выпад · другая нога</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Повторить боковой выпад с касанием пола на другую ногу.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Потянись рукой к полу без касания.</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="3">
           <header><span class="number" aria-hidden="true">3</span><h3>Румынская тяга на одной ноге с кругом руками</h3></header>
@@ -797,32 +895,39 @@
         <li class="exercise" data-stage="15 45" data-slot="5">
           <header><span class="number" aria-hidden="true">5</span><h3>Скольжение грудью вперёд</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
-          <p>Скользить грудью вперёд вдоль коврика и возвращаться назад, округляя спину.</p>
+          <p>Из четырёх точек опоры опуститься к коврику, скользнуть грудью вперёд вдоль него и вернуться назад, округляя спину.</p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="6">
           <header><span class="number" aria-hidden="true">6</span><h3>Из четырёх точек опоры в собаку мордой вниз</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Из положения на четвереньках подняться в собаку мордой вниз, разворачивая бёдра внутрь.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Выполняй движение с опорой на предплечья.</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="7">
           <header><span class="number" aria-hidden="true">7</span><h3>Скрестная планка с подъёмом таза</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Лёжа на боку с опорой на локоть, расположить верхнюю ногу позади и выполнять подъёмы таза.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Вариант с опорой на предплечье.</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="8">
           <header><span class="number" aria-hidden="true">8</span><h3>Копенгагенская планка</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Выполнить копенгагенскую планку на одной стороне.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Вариант с опорой на предплечье.</span></p>
+          <p class="alternative"><strong>Уточнить у Зарины</strong><span>На обе стороны за один интервал?</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="9">
           <header><span class="number" aria-hidden="true">9</span><h3>Копенгагенская планка · другая сторона</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Повторить копенгагенскую планку на другую сторону.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Вариант с опорой на предплечье.</span></p>
+          <p class="alternative"><strong>Уточнить у Зарины</strong><span>Копенгагенская планка на другую сторону или скрестная планка с подъёмом таза на другую сторону?</span></p>
         </li>
         <li class="exercise" data-stage="15 45" data-slot="10">
           <header><span class="number" aria-hidden="true">10</span><h3>Подъём в позу стола</h3></header>
           <p class="timing">15 с объяснение → 45 с выполнение</p>
           <p>Подняться в позу стола.</p>
+          <p class="alternative"><strong>Бэк · Саша</strong><span>Подбери альтернативу.</span></p>
         </li>
       </ol>
       <section class="block cooldown" data-kind="cooldown" data-stage="120">
@@ -890,6 +995,31 @@
   </div>
 </main>
 <dialog id="timer-screen" class="timer-screen" aria-label="Большой экран таймера"></dialog>
+<dialog id="timer-editor" class="timer-editor" aria-labelledby="editor-title">
+  <form id="timer-form" novalidate>
+    <header class="editor-head">
+      <h2 id="editor-title">Редактировать таймер</h2>
+      <p id="editor-workout"></p>
+    </header>
+    <div class="editor-fields">
+      <p class="editor-hint" id="editor-hint">Вводите секунды или время в формате 2:30. Чтобы пропустить фазу, укажите 0.</p>
+      <div id="editor-bookends"></div>
+      <details class="editor-exercises" id="editor-details">
+        <summary>Интервалы упражнений</summary>
+        <div id="editor-exercises"></div>
+      </details>
+    </div>
+    <footer class="editor-footer">
+      <p class="editor-total" id="editor-total" aria-live="polite"></p>
+      <p class="editor-error" id="editor-error" role="status"></p>
+      <div class="editor-actions">
+        <button id="timer-defaults" type="button">Исходные интервалы</button>
+        <button id="cancel-edit" type="button">Отмена</button>
+        <button class="save-settings" id="save-edit" type="submit">Сохранить</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
 
 <script id="timer-wav" type="application/octet-stream">
 UklGRiT+AQBXQVZFZm10IBAAAAABAAIAgLsAAADuAgAEABAAZGF0YQD+AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -2455,6 +2585,9 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   const timerDock = timer.parentElement;
   const timerScreen = byId('timer-screen');
   const expandTimer = byId('expand-timer');
+  const timerEditor = byId('timer-editor');
+  const editTimer = byId('edit-timer');
+  const timerForm = byId('timer-form');
   const play = byId('play');
   const previous = byId('previous');
   const next = byId('next');
@@ -2483,31 +2616,319 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   let playerReady = false;
   let screenLock = null;
   let screenLockPending = false;
+  let editorInputs = [];
+  let editorExtras = [];
+  let nextExtraId = 1;
 
   const panelFor = tab => byId(tab.getAttribute('aria-controls'));
   const currentStage = () => session.stages[session.index];
 
   function createSession(panel) {
     const cards = [...panel.querySelectorAll('[data-stage]')];
-    const exerciseCount = panel.querySelectorAll('[data-slot]').length;
     const labels = {
       warmup: 'Разминка', cooldown: 'Заминка', explain: 'Объяснение',
       work: 'Выполнение', switch: 'Смена стороны',
     };
     const exercisePhases = ['explain', 'work', 'switch'];
-    let total = 0;
-    const stages = cards.flatMap(card => {
+    const presets = cards.flatMap(card => {
       const title = card.querySelector('h3').textContent;
       return card.dataset.stage.split(' ').map((seconds, position) => {
         const kind = card.dataset.kind ?? exercisePhases[position];
         const label = labels[kind];
-        const phase = card.dataset.slot ? label + ' · ' + card.dataset.slot + '/' + exerciseCount : label;
-        const duration = Number(seconds) * 1000;
-        total += duration;
-        return { title, card, kind, label, duration, phase, end: total };
+        const entryKey = card.dataset.slot ?? kind;
+        const key = card.dataset.slot ? [entryKey, kind, title].join(':') : kind;
+        return { title, card, kind, label, key, entryKey, duration: Number(seconds) * 1000 };
       });
     });
-    return { stages, total, index: 0, time: stages[0].duration, started: false };
+    const settings = {
+      panel, presets, index: 0, time: 0, started: false,
+      cardLabels: new Map(cards.map(card => [card, card.querySelector('.timing').textContent])),
+    };
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey(panel))) ?? {};
+    } catch {}
+    const savedTimes = saved.times ?? {};
+    const restored = presets.map(preset => (
+      validDuration(savedTimes[preset.key])
+        ? savedTimes[preset.key]
+        : preset.duration
+    ));
+    const exerciseSlots = new Set(cards.map(card => card.dataset.slot).filter(Boolean));
+    const extras = Array.isArray(saved.extras) ? saved.extras.filter(extra =>
+      extra && exerciseSlots.has(extra.slot) && Number.isSafeInteger(extra.id) && extra.id > 0 &&
+      typeof extra.title === 'string' && extra.title.trim() &&
+      Array.isArray(extra.durations) && extra.durations.length === 2 && extra.durations.every(validDuration)
+    ) : [];
+    const total = totalDuration(restored, extras);
+    if (Number.isSafeInteger(total) && total > 0) configureSession(settings, restored, extras);
+    else configureSession(settings, presets.map(preset => preset.duration), []);
+    return settings;
+  }
+
+  function storageKey(panel) {
+    return 'ssp-winter-filming:timer:' + panel.id;
+  }
+
+  function validDuration(duration) {
+    return Number.isSafeInteger(duration) && duration >= 0;
+  }
+
+  function totalDuration(durations, extras) {
+    return [...durations, ...extras.flatMap(extra => extra.durations)].reduce((sum, duration) => sum + duration, 0);
+  }
+
+  function configureSession(settings, durations, extras) {
+    const previousStage = settings.stages?.[settings.index];
+    const finished = Boolean(settings.stages) && !previousStage;
+    const elapsed = previousStage ? previousStage.duration - settings.time : 0;
+    const configured = new Map();
+    const ordered = settings.presets.flatMap((preset, order) => {
+      const stage = { ...preset, duration: durations[order], presetDuration: preset.duration };
+      if (!configured.has(preset.card)) configured.set(preset.card, []);
+      configured.get(preset.card).push(stage);
+      if (!preset.card.dataset.slot || settings.presets[order + 1]?.card === preset.card) return stage;
+      const added = extras.filter(extra => extra.slot === preset.card.dataset.slot).flatMap(extra =>
+        extra.durations.map((duration, position) => {
+          const entryKey = 'extra-' + extra.id;
+          const kind = position === 0 ? 'explain' : 'work';
+          const label = position === 0 ? 'Объяснение' : 'Выполнение';
+          return { title: extra.title, card: preset.card, kind, label,
+            key: entryKey + ':' + kind, entryKey, duration };
+        }));
+      return [stage, ...added];
+    });
+    const playable = ordered.filter(stage => stage.duration > 0);
+    const exerciseKeys = [...new Set(playable.filter(stage => stage.card.dataset.slot).map(stage => stage.entryKey))];
+    let total = 0;
+    const stages = playable.map(stage => {
+      total += stage.duration;
+      const exercise = exerciseKeys.indexOf(stage.entryKey);
+      const phase = exercise < 0 ? stage.label : stage.label + ' · ' + (exercise + 1) + '/' + exerciseKeys.length;
+      return { ...stage, phase, end: total };
+    });
+
+    let index = 0;
+    if (finished) index = -1;
+    else if (previousStage) {
+      index = stages.findIndex(stage => stage.key === previousStage.key);
+      if (index >= 0 && stages[index].duration <= elapsed) index += 1;
+      else if (index < 0) {
+        const position = ordered.findIndex(stage => stage.key === previousStage.key);
+        const following = new Set((position >= 0 ? ordered.slice(position + 1)
+          : settings.stages.slice(settings.index + 1)).map(stage => stage.key));
+        index = stages.findIndex(stage => following.has(stage.key));
+      }
+    }
+    const stage = stages[index];
+    settings.stages = stages;
+    settings.durations = durations;
+    settings.extras = extras;
+    settings.total = total;
+    settings.index = stage ? index : stages.length;
+    settings.time = stage ? stage.duration - (stage.key === previousStage?.key ? elapsed : 0) : 0;
+    settings.custom = extras.length > 0 || settings.presets.some((preset, order) => preset.duration !== durations[order]);
+
+    for (const [card, phases] of configured) {
+      const timing = card.querySelector('.timing');
+      const changed = phases.some(phase => phase.duration !== phase.presetDuration);
+      if (!changed) timing.textContent = settings.cardLabels.get(card);
+      else if (!card.dataset.slot) timing.textContent = phases[0].duration ? format(phases[0].duration) : 'Пропущено в таймере';
+      else timing.textContent = phases.filter(phase => phase.duration)
+        .map(phase => phase.label + ' ' + format(phase.duration)).join(' → ') || 'Пропущено в таймере';
+    }
+  }
+
+  function renderPlan() {
+    const plan = session?.panel.dataset.timerPlan ?? '';
+    if (!session?.custom) {
+      setText('timer-plan', plan);
+      return;
+    }
+    const durationOf = kind => session.stages.find(stage => stage.kind === kind)?.duration ?? 0;
+    const warmup = durationOf('warmup');
+    const cooldown = durationOf('cooldown');
+    setText('timer-plan', 'Разминка ' + format(warmup) +
+      ' · упражнения ' + format(session.total - warmup - cooldown) + ' · заминка ' + format(cooldown));
+  }
+
+  function editorRow(name, value) {
+    const row = document.createElement('label');
+    row.className = 'editor-row';
+    const label = document.createElement('span');
+    label.textContent = name;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-describedby', 'editor-hint');
+    input.value = value;
+    row.append(label, input);
+    return { row, input };
+  }
+
+  function editorButton(name, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function addEditorInterval(group, extra, focus = false) {
+    const box = document.createElement('div');
+    box.className = 'editor-extra';
+    const { row, input } = editorRow('Название интервала', extra.title);
+    row.classList.add('extra-name');
+    input.removeAttribute('aria-describedby');
+    const explain = editorRow('Объяснение', format(extra.durations[0]));
+    const work = editorRow('Выполнение', format(extra.durations[1]));
+    const item = { id: extra.id, slot: extra.slot, input, timeInputs: [explain.input, work.input], box };
+    const actions = document.createElement('div');
+    actions.className = 'editor-exercise-actions';
+    actions.append(editorButton('Убрать интервал', () => {
+      editorExtras = editorExtras.filter(candidate => candidate !== item);
+      box.remove();
+      group.add.focus();
+      readEditor();
+    }));
+    box.append(row, explain.row, work.row, actions);
+    group.extras.append(box);
+    editorExtras.push(item);
+    if (focus) {
+      readEditor();
+      input.focus();
+      input.select();
+    }
+  }
+
+  function editorDuration(value) {
+    const match = /^(\d+)(?::([0-5]?\d))?$/.exec(value.trim());
+    if (!match) return NaN;
+    const seconds = match[2] === undefined ? Number(match[1]) : 60 * Number(match[1]) + Number(match[2]);
+    return seconds * 1000;
+  }
+
+  function readEditorInput(input) {
+    const duration = editorDuration(input.value);
+    input.setAttribute('aria-invalid', String(!validDuration(duration)));
+    return duration;
+  }
+
+  function readEditor() {
+    const durations = editorInputs.map(readEditorInput);
+    const extras = editorExtras.map(({id, slot, input, timeInputs}) => {
+      const title = input.value.trim();
+      input.setAttribute('aria-invalid', String(!title));
+      return { id, slot, title, durations: timeInputs.map(readEditorInput) };
+    });
+    const total = totalDuration(durations, extras);
+    const valid = Number.isSafeInteger(total) && total > 0 && extras.every(extra => extra.title);
+    const included = new Set(session.presets.filter((preset, order) =>
+      preset.card.dataset.slot && durations[order] > 0).map(preset => preset.entryKey));
+    const extraCount = extras.filter(extra => extra.durations.some(duration => duration > 0)).length;
+    byId('save-edit').disabled = !valid;
+    setText('editor-total', valid
+      ? 'Всего · ' + format(total) + ' / Интервалы · ' + (included.size + extraCount)
+      : 'Всего · —');
+    setText('editor-error', valid ? '' : total === 0
+      ? 'Укажите длительность хотя бы одной фазы.'
+      : extras.some(extra => !extra.title) ? 'Укажите название добавленного интервала.'
+      : 'Проверьте время. Примеры: 90 или 1:30.');
+    return valid ? { durations, extras } : null;
+  }
+
+  function openEditor() {
+    tick(false);
+    stop();
+    stopCue();
+    render();
+
+    const bookends = byId('editor-bookends');
+    const exercises = byId('editor-exercises');
+    bookends.replaceChildren();
+    exercises.replaceChildren();
+    byId('editor-details').open = false;
+    editorInputs = [];
+    editorExtras = [];
+    nextExtraId = Math.max(0, ...session.extras.map(extra => extra.id)) + 1;
+    const groups = new Map();
+    session.presets.forEach((preset, order) => {
+      const { row, input } = editorRow(preset.label, format(session.durations[order]));
+      editorInputs[order] = input;
+      const slot = preset.card.dataset.slot;
+      if (!slot) {
+        bookends.append(row);
+        return;
+      }
+      if (!groups.has(slot)) {
+        const section = document.createElement('section');
+        section.className = 'editor-exercise';
+        const heading = document.createElement('h3');
+        heading.textContent = slot + '. ' + preset.title;
+        const fields = document.createElement('div');
+        const actions = document.createElement('div');
+        actions.className = 'editor-exercise-actions';
+        const extras = document.createElement('div');
+        const group = { fields, extras, rows: [] };
+        group.add = editorButton('Добавить интервал после', () => {
+          const explain = group.rows.find(entry => entry.kind === 'explain');
+          const replacement = entry => {
+            const value = editorDuration(entry.input.value);
+            return validDuration(value) ? value : entry.duration;
+          };
+          const work = group.rows.filter(entry => entry.kind !== 'explain')
+            .reduce((sum, entry) => sum + replacement(entry), 0);
+          addEditorInterval(group, { id: nextExtraId++, slot,
+            title: preset.title + ' · дополнительный интервал', durations: [replacement(explain), work] }, true);
+        });
+        const skip = editorButton('Пропустить упражнение', () => {
+          const skipped = group.rows.every(entry => editorDuration(entry.input.value) === 0);
+          group.rows.forEach(entry => { entry.input.value = format(skipped ? entry.duration : 0); });
+          skip.textContent = skipped ? 'Пропустить упражнение' : 'Вернуть упражнение';
+          readEditor();
+        });
+        actions.append(group.add, skip);
+        group.skip = skip;
+        section.append(heading, fields, actions, extras);
+        exercises.append(section);
+        groups.set(slot, group);
+      }
+      const group = groups.get(slot);
+      group.fields.append(row);
+      group.rows.push({ input, kind: preset.kind, duration: preset.duration });
+    });
+    for (const group of groups.values()) {
+      if (group.rows.every(entry => editorDuration(entry.input.value) === 0)) {
+        group.skip.textContent = 'Вернуть упражнение';
+      }
+    }
+    session.extras.forEach(extra => addEditorInterval(groups.get(extra.slot), extra));
+    setText('editor-workout', session.panel.querySelector('h2').textContent);
+    readEditor();
+    timerEditor.showModal();
+    byId('cancel-edit').focus({ preventScroll: true });
+  }
+
+  function saveEditor(event) {
+    event.preventDefault();
+    const draft = readEditor();
+    if (!draft) return;
+    const { durations, extras } = draft;
+    configureSession(session, durations, extras);
+    const changes = Object.fromEntries(session.presets.flatMap((preset, order) =>
+      preset.duration === durations[order] ? [] : [[preset.key, durations[order]]]));
+    try {
+      const key = storageKey(session.panel);
+      if (session.custom) localStorage.setItem(key, JSON.stringify({ times: changes, extras }));
+      else localStorage.removeItem(key);
+      session.notice = '';
+    } catch {
+      session.notice = 'Настройки действуют до перезагрузки страницы.';
+    }
+    setText('timer-notice', session.notice);
+    renderPlan();
+    render();
+    timerEditor.close();
   }
 
   function format(milliseconds) {
@@ -2531,11 +2952,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const phaseLeft = stage ? 100 * session.time / stage.duration : 0;
     timer.style.setProperty('--phase-left', phaseLeft + '%');
     setText('clock', format(session.time));
+    setText('total-duration', 'Всего · ' + format(session.total));
     setText('total-remaining', 'До конца · ' + format(timedRemaining));
     setText('phase', stage?.phase ?? 'Готово');
     setText('current', stage?.title ?? 'Тренировка завершена');
     byId('upcoming').hidden = !nextStage;
-    const upcoming = nextStage && (nextStage.card === stage.card ? nextStage.label : nextStage.title);
+    const upcoming = nextStage && (nextStage.entryKey === stage.entryKey ? nextStage.label : nextStage.title);
     setText('next-name', upcoming ?? '');
     progress.max = session.total;
     progress.value = session.total - timedRemaining;
@@ -2685,6 +3107,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
   function activate(tab, writeHash = true) {
     if (tab === selectedTab) return;
+    if (timerEditor.open) timerEditor.close();
     if (timerScreen.open) timerScreen.close();
     tick(false);
     stop();
@@ -2704,7 +3127,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     if (timerPlan && !sessions.has(panel)) sessions.set(panel, createSession(panel));
     session = sessions.get(panel) ?? null;
     timer.hidden = !session;
-    setText('timer-plan', timerPlan ?? '');
+    renderPlan();
+    setText('timer-notice', session?.notice ?? '');
     setText('audio-status', '');
     render();
     if (writeHash) history.replaceState(null, '', '#' + panel.id);
@@ -2760,6 +3184,25 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     stopCue();
     session.started = false;
     jumpTo(0);
+  });
+
+  editTimer.addEventListener('click', openEditor);
+  timerForm.addEventListener('input', readEditor);
+  timerForm.addEventListener('submit', saveEditor);
+  byId('timer-defaults').addEventListener('click', () => {
+    session.presets.forEach((preset, order) => {
+      editorInputs[order].value = format(preset.duration);
+    });
+    editorExtras.forEach(extra => extra.box.remove());
+    editorExtras = [];
+    byId('editor-exercises').querySelectorAll('button').forEach(button => {
+      if (button.textContent === 'Вернуть упражнение') button.textContent = 'Пропустить упражнение';
+    });
+    readEditor();
+  });
+  byId('cancel-edit').addEventListener('click', () => timerEditor.close());
+  timerEditor.addEventListener('close', () => {
+    if (!timer.hidden) editTimer.focus({ preventScroll: true });
   });
 
   expandTimer.addEventListener('click', () => {
