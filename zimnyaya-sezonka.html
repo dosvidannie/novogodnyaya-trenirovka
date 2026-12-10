@@ -207,7 +207,8 @@
   .timer-plan { color: #e5dcff; font-size: .75rem; margin-top: 8px; }
   .timer-options { margin-top: 8px; }
   .timer-options .timer-plan { margin-top: 4px; }
-  .edit-timer {
+  .timer-file-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .timer-file-actions button {
     min-height: 42px;
     padding: 4px 10px;
     border: 1px solid #9882cc;
@@ -217,7 +218,7 @@
     font-size: .83rem;
     font-weight: 740;
   }
-  .edit-timer:hover { border-color: var(--lime); }
+  .timer-file-actions button:hover { border-color: var(--lime); }
   .timer-notice { font-size: .75rem; margin-top: 4px; }
   .timer-notice:empty { display: none; }
   .sound-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; font-size: .74rem; }
@@ -522,7 +523,10 @@
         <button class="icon" id="reset" type="button" aria-label="Сбросить таймер" title="Сбросить таймер"><span class="transport" aria-hidden="true">↺</span><span class="transport-label">Сброс</span></button>
       </div>
       <div class="timer-options">
-        <button class="edit-timer" id="edit-timer" type="button" aria-haspopup="dialog">Редактировать таймер</button>
+        <div class="timer-file-actions">
+          <button id="edit-timer" type="button" aria-haspopup="dialog">Редактировать таймер</button>
+          <button id="download-timer" type="button">Скачать таймер (.json)</button>
+        </div>
         <p class="timer-plan" id="timer-plan"></p>
         <p class="timer-notice" id="timer-notice" role="status"></p>
       </div>
@@ -2909,6 +2913,57 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ' · упражнения ' + format(session.total - warmup - cooldown) + ' · заминка ' + format(cooldown));
   }
 
+  function sektaTimerFile() {
+    const code = session.panel.querySelector('.workout-code code').textContent;
+    const name = session.panel.querySelector('h2').textContent;
+    const colors = { warmup: 'yellow', explain: 'purple', work: 'green', switch: 'pink', cooldown: 'blue' };
+    const signal = sound.value === 'off' ? 'silent' : 'double';
+    const items = session.stages.map((stage, index) => ({
+      kind: stage.kind,
+      interval: {
+        id: 'phase-' + (index + 1),
+        name: (stage.card.dataset.slot ? stage.label + ' · ' + stage.title : stage.title).slice(0, 200),
+        seconds: stage.duration / 1000,
+        color: colors[stage.kind],
+        signal,
+      },
+    }));
+    const exercises = items.filter(({ kind }) => kind !== 'warmup' && kind !== 'cooldown');
+    function stage(kind, label) {
+      const item = exercises.length ? items.find(item => item.kind === kind) : undefined;
+      if (item) return { ...item.interval, enabled: true };
+      return { id: kind, name: label, seconds: 1, color: colors[kind], signal: 'silent', enabled: false };
+    }
+    const program = {
+      id: code,
+      name: code + ' · ' + name,
+      warmup: stage('warmup', 'Разминка'),
+      intervals: (exercises.length ? exercises : items).map(({ interval }) => interval),
+      rounds: 1,
+      cooldown: stage('cooldown', 'Заминка'),
+      warning: false,
+    };
+    return {
+      filename: code + '.sekta.json',
+      data: JSON.stringify({ format: 'sekta-timer', version: 1, program }, null, 2),
+    };
+  }
+
+  function downloadTimer() {
+    const { filename, data } = sektaTimerFile();
+    const file = new Blob([data], { type: 'application/json' });
+    if (file.size > 2_000_000) {
+      setText('timer-notice', 'Файл слишком большой для импорта в #sekta таймер.');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+
   function editorRow(name, value, multiline = false) {
     const row = document.createElement('label');
     row.className = 'editor-row';
@@ -3427,6 +3482,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   });
 
   editTimer.addEventListener('click', openEditor);
+  byId('download-timer').addEventListener('click', downloadTimer);
   timerForm.addEventListener('input', readEditor);
   timerForm.addEventListener('submit', saveEditor);
   byId('timer-defaults').addEventListener('click', () => {
