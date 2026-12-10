@@ -138,6 +138,7 @@
   .exercise p, .block p, .block li { font-size: .91rem; }
   .exercise p, .block p { margin-top: 6px; }
   .exercise .timing, .block .timing { color: var(--muted); font-size: .75rem; font-weight: 700; margin-top: 4px; }
+  .exercise .card-description, .exercise .alternative span { white-space: pre-line; overflow-wrap: anywhere; }
   .exercise .alternative {
     display: flex;
     flex-wrap: wrap;
@@ -380,6 +381,16 @@
   }
   .editor-extra { padding: 8px; margin-top: 6px; border-radius: 8px; background: #f0edf8; }
   .editor-exercise .exercise-name { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .editor-card-text { margin-top: 4px; }
+  .editor-card-text summary {
+    min-height: 40px;
+    padding: 7px 0;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: .83rem;
+    font-weight: 750;
+  }
+  .editor-card-text .editor-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .editor-footer { border-top: 1px solid var(--line); background: white; }
   .editor-total { font-weight: 800; font-variant-numeric: tabular-nums; }
   .editor-error { font-size: .8rem; color: #903027; }
@@ -532,7 +543,7 @@
         <h2>Утро · Никита + Лора</h2>
         <p class="workout-code"><code>SPB_SSP_UTRO1</code></p>
         <p class="roles">Никита ведёт · Лора на бэке</p>
-        <p class="program-day">Неделя 3 · день 3</p>
+        <p class="program-day">Предварительный план · неделя 3, день 3</p>
       </header>
       <p class="panel-note">В первых упражнениях держим руки на весу, параллельно полу.</p>
       <section class="block" data-kind="warmup" data-stage="120">
@@ -579,7 +590,7 @@
         <h2>Основная · Никита + Лора</h2>
         <p class="workout-code"><code>SPB_SSP_WORK1</code></p>
         <p class="roles">Никита ведёт · Лора на бэке</p>
-        <p class="program-day">Неделя 3 · день 3</p>
+        <p class="program-day">Предварительный план · неделя 3, день 3</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="120">
         <h3>Разминка</h3>
@@ -664,7 +675,7 @@
         <h2>Утро · Саша + Зарина</h2>
         <p class="workout-code"><code>SPB_SSP_UTRO2</code></p>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
-        <p class="program-day">Неделя 1 · день 3</p>
+        <p class="program-day">Предварительный план · неделя 1, день 3</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="180">
         <h3>Разминка</h3>
@@ -712,7 +723,7 @@
         <h2>Основная · Саша + Зарина</h2>
         <p class="workout-code"><code>SPB_SSP_WORK2</code></p>
         <p class="roles">Саша ведёт · Зарина на бэке</p>
-        <p class="program-day">Неделя 1 · день 3</p>
+        <p class="program-day">Предварительный план · неделя 1, день 3</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="180">
         <h3>Разминка</h3>
@@ -808,7 +819,7 @@
         <h2>Утро · Зарина + Саша</h2>
         <p class="workout-code"><code>SPB_SSP_UTRO3</code></p>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
-        <p class="program-day">Неделя 2 · день 1</p>
+        <p class="program-day">Предварительный план · неделя 2, день 1</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="120">
         <h3>Разминка стоя</h3>
@@ -859,7 +870,7 @@
         <h2>Основная · Зарина + Саша</h2>
         <p class="workout-code"><code>SPB_SSP_WORK3</code></p>
         <p class="roles">Зарина ведёт · Саша на бэке</p>
-        <p class="program-day">Неделя 2 · день 1</p>
+        <p class="program-day">Предварительный план · неделя 2, день 1</p>
       </header>
       <section class="block" data-kind="warmup" data-stage="300">
         <h3>Разминка</h3>
@@ -2627,6 +2638,31 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
   const panelFor = tab => byId(tab.getAttribute('aria-controls'));
   const currentStage = () => session.stages[session.index];
+  const cardTextFields = ['description', 'alternative'];
+  const blankCardText = { description: '', alternative: '' };
+
+  function descriptionNode(card) {
+    return card.querySelector(':scope > .card-description, :scope > p:not([class])');
+  }
+
+  function alternativeNode(card) {
+    return [...card.querySelectorAll(':scope > .alternative')].find(node =>
+      node.querySelector('strong')?.textContent.startsWith('Бэк · '));
+  }
+
+  function originalCardText(card) {
+    return {
+      description: descriptionNode(card)?.textContent.trim() ?? '',
+      alternative: alternativeNode(card)?.querySelector('span')?.textContent.trim() ?? '',
+    };
+  }
+
+  function textOverrides(value, original = blankCardText) {
+    return Object.fromEntries(cardTextFields.flatMap(field => {
+      const text = value?.[field];
+      return typeof text === 'string' && text.trim() !== original[field] ? [[field, text.trim()]] : [];
+    }));
+  }
 
   function createSession(panel) {
     const cards = [...panel.querySelectorAll('[data-stage]')];
@@ -2648,6 +2684,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const settings = {
       panel, presets, index: 0, time: 0, started: false,
       cardLabels: new Map(cards.map(card => [card, card.querySelector('.timing').textContent])),
+      originalText: new Map(cards.filter(card => card.dataset.slot).map(card => [
+        card.dataset.slot, originalCardText(card),
+      ])),
+      back: panel.querySelector('.roles').textContent.split(' · ').at(-1).replace(/ на бэке$/, ''),
       baseOrder: cards.map(card => card.dataset.slot).filter(Boolean),
       lists: [...panel.querySelectorAll('.exercises')].map(list => ({
         list, cards: [...list.children], heading: list.previousElementSibling,
@@ -2677,9 +2717,13 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       const value = saved.titles?.[key];
       return typeof value === 'string' && value.trim() ? [[key, value.trim()]] : [];
     }));
+    const texts = Object.fromEntries(settings.baseOrder.flatMap(key => {
+      const changes = textOverrides(saved.texts?.[key], settings.originalText.get(key));
+      return Object.keys(changes).length ? [[key, changes]] : [];
+    }));
     const total = totalDuration(restored, extras);
-    if (Number.isSafeInteger(total) && total > 0) configureSession(settings, restored, extras, saved.order, titles);
-    else configureSession(settings, presets.map(preset => preset.duration), [], [], {});
+    if (Number.isSafeInteger(total) && total > 0) configureSession(settings, restored, extras, saved.order, titles, texts);
+    else configureSession(settings, presets.map(preset => preset.duration), [], [], {}, {});
     return settings;
   }
 
@@ -2716,7 +2760,38 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     return settings.extraCards.get(key);
   }
 
-  function updateExerciseCards(settings, order, entries) {
+  function updateCardText(settings, card, value) {
+    const original = settings.originalText.get(card.dataset.slot) ?? blankCardText;
+    const { description, alternative } = { ...original, ...value };
+    let movement = descriptionNode(card);
+    if (description && !movement) {
+      movement = document.createElement('p');
+      card.querySelector('.timing').after(movement);
+    }
+    if (movement) {
+      movement.classList.add('card-description');
+      movement.textContent = description;
+      movement.hidden = !description;
+    }
+
+    let back = alternativeNode(card);
+    if (alternative && !back) {
+      back = document.createElement('p');
+      back.className = 'alternative';
+      const label = document.createElement('strong');
+      label.textContent = 'Бэк · ' + settings.back;
+      back.append(label, document.createElement('span'));
+      const note = card.querySelector(':scope > .alternative');
+      if (note) note.before(back);
+      else card.append(back);
+    }
+    if (back) {
+      back.querySelector('span').textContent = alternative;
+      back.hidden = !alternative;
+    }
+  }
+
+  function updateExerciseCards(settings, order, entries, texts) {
     for (const [key, card] of settings.extraCards) {
       if (entries.has(key)) continue;
       card.remove();
@@ -2729,6 +2804,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       const { card, title } = phases[0];
       card.querySelector('h3').textContent = title;
       card.querySelector('.number').textContent = String(index + 1);
+      updateCardText(settings, card, texts.get(key));
       return card;
     });
     if (changedOrder) {
@@ -2750,11 +2826,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     settings.changedOrder = changedOrder;
   }
 
-  function configureSession(settings, durations, extras, savedOrder, titles) {
+  function configureSession(settings, durations, extras, savedOrder, titles, texts) {
     const previousStage = settings.stages?.[settings.index];
     const finished = Boolean(settings.stages) && !previousStage;
     const elapsed = previousStage ? previousStage.duration - settings.time : 0;
     const entries = new Map();
+    const cardTexts = new Map(Object.entries(texts));
     settings.presets.forEach((preset, index) => {
       if (!entries.has(preset.entryKey)) entries.set(preset.entryKey, []);
       entries.get(preset.entryKey).push({ ...preset, title: titles[preset.entryKey] ?? preset.title,
@@ -2763,6 +2840,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     for (const extra of extras) {
       const entryKey = extraKey(extra.id);
       const card = extraCard(settings, extra);
+      cardTexts.set(entryKey, textOverrides(extra.text));
       entries.set(entryKey, extra.durations.map((duration, position) => {
         const kind = position === 0 ? 'explain' : 'work';
         const label = position === 0 ? 'Объяснение' : 'Выполнение';
@@ -2802,8 +2880,9 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     settings.time = stage ? stage.duration - (stage.key === previousStage?.key ? elapsed : 0) : 0;
     settings.order = order;
     settings.titles = titles;
-    updateExerciseCards(settings, order, entries);
-    settings.custom = settings.changedOrder || Object.keys(titles).length > 0 ||
+    settings.texts = texts;
+    updateExerciseCards(settings, order, entries, cardTexts);
+    settings.custom = settings.changedOrder || Object.keys(titles).length > 0 || Object.keys(texts).length > 0 ||
       settings.presets.some((preset, index) => preset.duration !== durations[index]);
 
     for (const phases of entries.values()) {
@@ -2876,7 +2955,24 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     (button.disabled ? other : button).focus();
   }
 
-  function editorEntry(key, value, extra = false) {
+  function editorTextFields(value) {
+    const details = document.createElement('details');
+    details.className = 'editor-card-text';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Описание и альтернатива';
+    details.append(summary);
+    const fields = {};
+    for (const [key, label] of [['description', 'Описание упражнения'], ['alternative', 'Альтернатива для бэка']]) {
+      const { row, input } = editorRow(label, value[key] ?? '', true);
+      input.rows = 3;
+      input.removeAttribute('aria-describedby');
+      fields[key] = input;
+      details.append(row);
+    }
+    return { details, fields };
+  }
+
+  function editorEntry(key, value, text, extra = false) {
     const section = document.createElement('section');
     section.className = extra ? 'editor-exercise editor-extra' : 'editor-exercise';
     section.dataset.entryKey = key;
@@ -2884,7 +2980,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const { row, input } = editorRow(nameLabel, value, true);
     row.classList.add('exercise-name');
     input.removeAttribute('aria-describedby');
-    const entry = { section, name: input, nameLabel, caption: row.querySelector('span') };
+    const entry = { section, name: input, nameLabel, caption: row.querySelector('span'), text: editorTextFields(text) };
     entry.up = editorButton('Выше', () => moveEditorEntry(entry, -1));
     entry.down = editorButton('Ниже', () => moveEditorEntry(entry, 1));
     const toolbar = document.createElement('div');
@@ -2900,7 +2996,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
   function addEditorInterval(group, extra, focus = false) {
     const key = extraKey(extra.id);
-    const entry = editorEntry(key, extra.title, true);
+    const entry = editorEntry(key, extra.title, textOverrides(extra.text), true);
     const explain = editorRow('Объяснение', format(extra.durations[0]));
     const work = editorRow('Выполнение', format(extra.durations[1]));
     const item = { id: extra.id, slot: extra.slot, input: entry.name,
@@ -2914,7 +3010,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       group.add.focus();
       readEditor();
     }));
-    entry.section.append(explain.row, work.row, actions);
+    entry.section.append(explain.row, work.row, entry.text.details, actions);
     group.section.after(entry.section);
     editorExtras.push(item);
     if (focus) {
@@ -2937,6 +3033,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     return duration;
   }
 
+  function editorCardText(entry, original) {
+    const value = Object.fromEntries(cardTextFields.map(field => [field, entry.text.fields[field].value]));
+    return textOverrides(value, original);
+  }
+
   function readEditor() {
     const order = [...byId('editor-exercises').children].map(section => section.dataset.entryKey);
     const durations = editorInputs.map(readEditorInput);
@@ -2949,7 +3050,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const extras = editorExtras.map(({id, slot, input, timeInputs}) => {
       const title = input.value.trim().replace(/\s+/g, ' ');
       input.setAttribute('aria-invalid', String(!title));
-      return { id, slot, title, durations: timeInputs.map(readEditorInput) };
+      return { id, slot, title, durations: timeInputs.map(readEditorInput),
+        text: editorCardText(editorEntries.get(extraKey(id))) };
     });
     const total = totalDuration(durations, extras);
     const missingName = names.some(entry => !entry.title) || extras.some(extra => !extra.title);
@@ -2968,7 +3070,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     renderEditorOrder();
     const titles = Object.fromEntries(names.filter(entry => entry.title !== entry.original)
       .map(entry => [entry.key, entry.title]));
-    return valid ? { durations, extras, order, titles } : null;
+    const texts = Object.fromEntries(session.baseOrder.flatMap(key => {
+      const changes = editorCardText(editorEntries.get(key), session.originalText.get(key));
+      return Object.keys(changes).length ? [[key, changes]] : [];
+    }));
+    return valid ? { durations, extras, order, titles, texts } : null;
   }
 
   function openEditor() {
@@ -2996,7 +3102,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         return;
       }
       if (!groups.has(slot)) {
-        const entry = editorEntry(slot, session.titles[slot] ?? preset.title);
+        const text = { ...session.originalText.get(slot), ...session.texts[slot] };
+        const entry = editorEntry(slot, session.titles[slot] ?? preset.title, text);
         entry.original = preset.title;
         const fields = document.createElement('div');
         const actions = document.createElement('div');
@@ -3021,7 +3128,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         });
         actions.append(group.add, skip);
         group.skip = skip;
-        entry.section.append(fields, actions);
+        entry.section.append(fields, entry.text.details, actions);
         exercises.append(entry.section);
         groups.set(slot, group);
       }
@@ -3046,13 +3153,13 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     event.preventDefault();
     const draft = readEditor();
     if (!draft) return;
-    const { durations, extras, order, titles } = draft;
-    configureSession(session, durations, extras, order, titles);
+    const { durations, extras, order, titles, texts } = draft;
+    configureSession(session, durations, extras, order, titles, texts);
     const changes = Object.fromEntries(session.presets.flatMap((preset, order) =>
       preset.duration === durations[order] ? [] : [[preset.key, durations[order]]]));
     try {
       const key = storageKey(session.panel);
-      if (session.custom) localStorage.setItem(key, JSON.stringify({ times: changes, extras, order, titles }));
+      if (session.custom) localStorage.setItem(key, JSON.stringify({ times: changes, extras, order, titles, texts }));
       else localStorage.removeItem(key);
       session.notice = '';
     } catch {
@@ -3335,6 +3442,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     exercises.append(...session.baseOrder.map(key => {
       const entry = editorEntries.get(key);
       entry.name.value = entry.original;
+      const original = session.originalText.get(key);
+      cardTextFields.forEach(field => { entry.text.fields[field].value = original[field]; });
       return entry.section;
     }));
     exercises.querySelectorAll('button').forEach(button => {
