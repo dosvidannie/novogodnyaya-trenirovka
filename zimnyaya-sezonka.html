@@ -346,7 +346,7 @@
     padding: 4px 0;
     font-size: .86rem;
   }
-  .editor-row input {
+  .editor-row :is(input, textarea) {
     width: 100%;
     height: 42px;
     padding: 4px 7px;
@@ -358,13 +358,17 @@
     font-size: 16px;
     font-variant-numeric: tabular-nums;
   }
-  .editor-row input[aria-invalid="true"] { border: 2px solid #993526; }
+  .editor-row textarea { height: auto; resize: vertical; line-height: 1.25; }
+  .editor-row :is(input, textarea)[aria-invalid="true"] { border: 2px solid #993526; }
   .editor-exercises { margin-top: 9px; border-top: 1px solid var(--line); }
   .editor-exercises summary { min-height: 42px; padding: 9px 0; cursor: pointer; font-size: .91rem; font-weight: 750; }
   .editor-exercise { padding: 6px 0; border-top: 1px solid var(--line); }
   .editor-exercise h3 { font-size: .85rem; }
+  .editor-entry-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+  .editor-entry-top > .editor-row { flex: 1; min-width: 0; }
   .editor-exercise-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-  .editor-exercise-actions button {
+  .editor-reorder { display: flex; gap: 4px; flex-shrink: 0; }
+  .editor-exercise-actions button, .editor-reorder button {
     min-height: 40px;
     padding: 4px 8px;
     border: 1px solid var(--line);
@@ -375,7 +379,7 @@
     font-weight: 700;
   }
   .editor-extra { padding: 8px; margin-top: 6px; border-radius: 8px; background: #f0edf8; }
-  .editor-extra .extra-name { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .editor-exercise .exercise-name { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .editor-footer { border-top: 1px solid var(--line); background: white; }
   .editor-total { font-weight: 800; font-variant-numeric: tabular-nums; }
   .editor-error { font-size: .8rem; color: #903027; }
@@ -2618,6 +2622,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   let screenLockPending = false;
   let editorInputs = [];
   let editorExtras = [];
+  let editorEntries = new Map();
   let nextExtraId = 1;
 
   const panelFor = tab => byId(tab.getAttribute('aria-controls'));
@@ -2643,6 +2648,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const settings = {
       panel, presets, index: 0, time: 0, started: false,
       cardLabels: new Map(cards.map(card => [card, card.querySelector('.timing').textContent])),
+      baseOrder: cards.map(card => card.dataset.slot).filter(Boolean),
+      lists: [...panel.querySelectorAll('.exercises')].map(list => ({
+        list, cards: [...list.children], heading: list.previousElementSibling,
+        headingText: list.previousElementSibling.textContent,
+      })),
+      extraCards: new Map(),
     };
     let saved = {};
     try {
@@ -2654,15 +2665,21 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         ? savedTimes[preset.key]
         : preset.duration
     ));
-    const exerciseSlots = new Set(cards.map(card => card.dataset.slot).filter(Boolean));
-    const extras = Array.isArray(saved.extras) ? saved.extras.filter(extra =>
-      extra && exerciseSlots.has(extra.slot) && Number.isSafeInteger(extra.id) && extra.id > 0 &&
+    const extraIds = new Set();
+    const extras = Array.isArray(saved.extras) ? saved.extras.filter(extra => (
+      extra && settings.baseOrder.includes(extra.slot) && Number.isSafeInteger(extra.id) && extra.id > 0 &&
+      !extraIds.has(extra.id) &&
       typeof extra.title === 'string' && extra.title.trim() &&
-      Array.isArray(extra.durations) && extra.durations.length === 2 && extra.durations.every(validDuration)
-    ) : [];
+      Array.isArray(extra.durations) && extra.durations.length === 2 && extra.durations.every(validDuration) &&
+      extraIds.add(extra.id)
+    )) : [];
+    const titles = Object.fromEntries(settings.baseOrder.flatMap(key => {
+      const value = saved.titles?.[key];
+      return typeof value === 'string' && value.trim() ? [[key, value.trim()]] : [];
+    }));
     const total = totalDuration(restored, extras);
-    if (Number.isSafeInteger(total) && total > 0) configureSession(settings, restored, extras);
-    else configureSession(settings, presets.map(preset => preset.duration), []);
+    if (Number.isSafeInteger(total) && total > 0) configureSession(settings, restored, extras, saved.order, titles);
+    else configureSession(settings, presets.map(preset => preset.duration), [], [], {});
     return settings;
   }
 
@@ -2678,26 +2695,82 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     return [...durations, ...extras.flatMap(extra => extra.durations)].reduce((sum, duration) => sum + duration, 0);
   }
 
-  function configureSession(settings, durations, extras) {
+  const extraKey = id => 'extra-' + id;
+
+  function exerciseOrder(settings, extras, savedOrder) {
+    const fallback = settings.baseOrder.flatMap(slot => [slot,
+      ...extras.filter(extra => extra.slot === slot).map(extra => extraKey(extra.id))]);
+    const candidates = Array.isArray(savedOrder) ? savedOrder : [];
+    return [...new Set([...candidates.filter(key => fallback.includes(key)), ...fallback])];
+  }
+
+  function extraCard(settings, extra) {
+    const key = extraKey(extra.id);
+    if (!settings.extraCards.has(key)) {
+      const card = document.createElement('li');
+      card.className = 'exercise';
+      card.dataset.slot = key;
+      card.innerHTML = '<header><span class="number" aria-hidden="true"></span><h3></h3></header><p class="timing"></p>';
+      settings.extraCards.set(key, card);
+    }
+    return settings.extraCards.get(key);
+  }
+
+  function updateExerciseCards(settings, order, entries) {
+    for (const [key, card] of settings.extraCards) {
+      if (entries.has(key)) continue;
+      card.remove();
+      settings.extraCards.delete(key);
+    }
+    const changedOrder = order.length !== settings.baseOrder.length ||
+      order.some((key, index) => key !== settings.baseOrder[index]);
+    const cards = order.map((key, index) => {
+      const phases = entries.get(key);
+      const { card, title } = phases[0];
+      card.querySelector('h3').textContent = title;
+      card.querySelector('.number').textContent = String(index + 1);
+      return card;
+    });
+    if (changedOrder) {
+      settings.lists.forEach(({list, heading}, index) => {
+        list.hidden = index > 0;
+        heading.hidden = index > 0;
+      });
+      const first = settings.lists[0];
+      first.heading.textContent = 'Упражнения';
+      first.list.append(...cards);
+    } else if (settings.changedOrder) {
+      for (const {list, cards: originalCards, heading, headingText} of settings.lists) {
+        list.append(...originalCards);
+        list.hidden = false;
+        heading.hidden = false;
+        heading.textContent = headingText;
+      }
+    }
+    settings.changedOrder = changedOrder;
+  }
+
+  function configureSession(settings, durations, extras, savedOrder, titles) {
     const previousStage = settings.stages?.[settings.index];
     const finished = Boolean(settings.stages) && !previousStage;
     const elapsed = previousStage ? previousStage.duration - settings.time : 0;
-    const configured = new Map();
-    const ordered = settings.presets.flatMap((preset, order) => {
-      const stage = { ...preset, duration: durations[order], presetDuration: preset.duration };
-      if (!configured.has(preset.card)) configured.set(preset.card, []);
-      configured.get(preset.card).push(stage);
-      if (!preset.card.dataset.slot || settings.presets[order + 1]?.card === preset.card) return stage;
-      const added = extras.filter(extra => extra.slot === preset.card.dataset.slot).flatMap(extra =>
-        extra.durations.map((duration, position) => {
-          const entryKey = 'extra-' + extra.id;
-          const kind = position === 0 ? 'explain' : 'work';
-          const label = position === 0 ? 'Объяснение' : 'Выполнение';
-          return { title: extra.title, card: preset.card, kind, label,
-            key: entryKey + ':' + kind, entryKey, duration };
-        }));
-      return [stage, ...added];
+    const entries = new Map();
+    settings.presets.forEach((preset, index) => {
+      if (!entries.has(preset.entryKey)) entries.set(preset.entryKey, []);
+      entries.get(preset.entryKey).push({ ...preset, title: titles[preset.entryKey] ?? preset.title,
+        duration: durations[index], presetDuration: preset.duration });
     });
+    for (const extra of extras) {
+      const entryKey = extraKey(extra.id);
+      const card = extraCard(settings, extra);
+      entries.set(entryKey, extra.durations.map((duration, position) => {
+        const kind = position === 0 ? 'explain' : 'work';
+        const label = position === 0 ? 'Объяснение' : 'Выполнение';
+        return { title: extra.title, card, kind, label, key: entryKey + ':' + kind, entryKey, duration };
+      }));
+    }
+    const order = exerciseOrder(settings, extras, savedOrder);
+    const ordered = ['warmup', ...order, 'cooldown'].flatMap(key => entries.get(key) ?? []);
     const playable = ordered.filter(stage => stage.duration > 0);
     const exerciseKeys = [...new Set(playable.filter(stage => stage.card.dataset.slot).map(stage => stage.entryKey))];
     let total = 0;
@@ -2710,7 +2783,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
     let index = 0;
     if (finished) index = -1;
-    else if (previousStage) {
+    else if (previousStage && (settings.started || settings.index > 0)) {
       index = stages.findIndex(stage => stage.key === previousStage.key);
       if (index >= 0 && stages[index].duration <= elapsed) index += 1;
       else if (index < 0) {
@@ -2727,9 +2800,14 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     settings.total = total;
     settings.index = stage ? index : stages.length;
     settings.time = stage ? stage.duration - (stage.key === previousStage?.key ? elapsed : 0) : 0;
-    settings.custom = extras.length > 0 || settings.presets.some((preset, order) => preset.duration !== durations[order]);
+    settings.order = order;
+    settings.titles = titles;
+    updateExerciseCards(settings, order, entries);
+    settings.custom = settings.changedOrder || Object.keys(titles).length > 0 ||
+      settings.presets.some((preset, index) => preset.duration !== durations[index]);
 
-    for (const [card, phases] of configured) {
+    for (const phases of entries.values()) {
+      const { card } = phases[0];
       const timing = card.querySelector('.timing');
       const changed = phases.some(phase => phase.duration !== phase.presetDuration);
       if (!changed) timing.textContent = settings.cardLabels.get(card);
@@ -2752,13 +2830,14 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       ' · упражнения ' + format(session.total - warmup - cooldown) + ' · заминка ' + format(cooldown));
   }
 
-  function editorRow(name, value) {
+  function editorRow(name, value, multiline = false) {
     const row = document.createElement('label');
     row.className = 'editor-row';
     const label = document.createElement('span');
     label.textContent = name;
-    const input = document.createElement('input');
-    input.type = 'text';
+    const input = document.createElement(multiline ? 'textarea' : 'input');
+    if (multiline) input.rows = 2;
+    else input.type = 'text';
     input.autocomplete = 'off';
     input.setAttribute('aria-describedby', 'editor-hint');
     input.value = value;
@@ -2774,30 +2853,74 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     return button;
   }
 
-  function addEditorInterval(group, extra, focus = false) {
-    const box = document.createElement('div');
-    box.className = 'editor-extra';
-    const { row, input } = editorRow('Название интервала', extra.title);
-    row.classList.add('extra-name');
+  function renderEditorOrder() {
+    const order = [...byId('editor-exercises').children];
+    order.forEach((section, index) => {
+      const entry = editorEntries.get(section.dataset.entryKey);
+      entry.caption.textContent = (index + 1) + '. ' + entry.nameLabel;
+      entry.up.disabled = index === 0;
+      entry.down.disabled = index === order.length - 1;
+      entry.up.setAttribute('aria-label', 'Выше · ' + (index + 1) + '. ' + entry.name.value.trim());
+      entry.down.setAttribute('aria-label', 'Ниже · ' + (index + 1) + '. ' + entry.name.value.trim());
+    });
+  }
+
+  function moveEditorEntry(entry, direction) {
+    const { section, up, down } = entry;
+    const sibling = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
+    if (!sibling) return;
+    if (direction < 0) sibling.before(section);
+    else sibling.after(section);
+    renderEditorOrder();
+    const [button, other] = direction < 0 ? [up, down] : [down, up];
+    (button.disabled ? other : button).focus();
+  }
+
+  function editorEntry(key, value, extra = false) {
+    const section = document.createElement('section');
+    section.className = extra ? 'editor-exercise editor-extra' : 'editor-exercise';
+    section.dataset.entryKey = key;
+    const nameLabel = extra ? 'Название интервала' : 'Название упражнения';
+    const { row, input } = editorRow(nameLabel, value, true);
+    row.classList.add('exercise-name');
     input.removeAttribute('aria-describedby');
+    const entry = { section, name: input, nameLabel, caption: row.querySelector('span') };
+    entry.up = editorButton('Выше', () => moveEditorEntry(entry, -1));
+    entry.down = editorButton('Ниже', () => moveEditorEntry(entry, 1));
+    const toolbar = document.createElement('div');
+    toolbar.className = 'editor-reorder';
+    toolbar.append(entry.up, entry.down);
+    const top = document.createElement('div');
+    top.className = 'editor-entry-top';
+    top.append(row, toolbar);
+    section.append(top);
+    editorEntries.set(key, entry);
+    return entry;
+  }
+
+  function addEditorInterval(group, extra, focus = false) {
+    const key = extraKey(extra.id);
+    const entry = editorEntry(key, extra.title, true);
     const explain = editorRow('Объяснение', format(extra.durations[0]));
     const work = editorRow('Выполнение', format(extra.durations[1]));
-    const item = { id: extra.id, slot: extra.slot, input, timeInputs: [explain.input, work.input], box };
+    const item = { id: extra.id, slot: extra.slot, input: entry.name,
+      timeInputs: [explain.input, work.input], box: entry.section };
     const actions = document.createElement('div');
     actions.className = 'editor-exercise-actions';
     actions.append(editorButton('Убрать интервал', () => {
       editorExtras = editorExtras.filter(candidate => candidate !== item);
-      box.remove();
+      entry.section.remove();
+      editorEntries.delete(key);
       group.add.focus();
       readEditor();
     }));
-    box.append(row, explain.row, work.row, actions);
-    group.extras.append(box);
+    entry.section.append(explain.row, work.row, actions);
+    group.section.after(entry.section);
     editorExtras.push(item);
     if (focus) {
       readEditor();
-      input.focus();
-      input.select();
+      entry.name.focus();
+      entry.name.select();
     }
   }
 
@@ -2815,14 +2938,22 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   }
 
   function readEditor() {
+    const order = [...byId('editor-exercises').children].map(section => section.dataset.entryKey);
     const durations = editorInputs.map(readEditorInput);
+    const names = session.baseOrder.map(key => {
+      const entry = editorEntries.get(key);
+      const title = entry.name.value.trim().replace(/\s+/g, ' ');
+      entry.name.setAttribute('aria-invalid', String(!title));
+      return { key, title, original: entry.original };
+    });
     const extras = editorExtras.map(({id, slot, input, timeInputs}) => {
-      const title = input.value.trim();
+      const title = input.value.trim().replace(/\s+/g, ' ');
       input.setAttribute('aria-invalid', String(!title));
       return { id, slot, title, durations: timeInputs.map(readEditorInput) };
     });
     const total = totalDuration(durations, extras);
-    const valid = Number.isSafeInteger(total) && total > 0 && extras.every(extra => extra.title);
+    const missingName = names.some(entry => !entry.title) || extras.some(extra => !extra.title);
+    const valid = Number.isSafeInteger(total) && total > 0 && !missingName;
     const included = new Set(session.presets.filter((preset, order) =>
       preset.card.dataset.slot && durations[order] > 0).map(preset => preset.entryKey));
     const extraCount = extras.filter(extra => extra.durations.some(duration => duration > 0)).length;
@@ -2832,9 +2963,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       : 'Всего · —');
     setText('editor-error', valid ? '' : total === 0
       ? 'Укажите длительность хотя бы одной фазы.'
-      : extras.some(extra => !extra.title) ? 'Укажите название добавленного интервала.'
+      : missingName ? 'Заполните название интервала.'
       : 'Проверьте время. Примеры: 90 или 1:30.');
-    return valid ? { durations, extras } : null;
+    renderEditorOrder();
+    const titles = Object.fromEntries(names.filter(entry => entry.title !== entry.original)
+      .map(entry => [entry.key, entry.title]));
+    return valid ? { durations, extras, order, titles } : null;
   }
 
   function openEditor() {
@@ -2850,6 +2984,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     byId('editor-details').open = false;
     editorInputs = [];
     editorExtras = [];
+    editorEntries = new Map();
     nextExtraId = Math.max(0, ...session.extras.map(extra => extra.id)) + 1;
     const groups = new Map();
     session.presets.forEach((preset, order) => {
@@ -2861,15 +2996,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         return;
       }
       if (!groups.has(slot)) {
-        const section = document.createElement('section');
-        section.className = 'editor-exercise';
-        const heading = document.createElement('h3');
-        heading.textContent = slot + '. ' + preset.title;
+        const entry = editorEntry(slot, session.titles[slot] ?? preset.title);
+        entry.original = preset.title;
         const fields = document.createElement('div');
         const actions = document.createElement('div');
         actions.className = 'editor-exercise-actions';
-        const extras = document.createElement('div');
-        const group = { fields, extras, rows: [] };
+        const group = { section: entry.section, fields, rows: [] };
         group.add = editorButton('Добавить интервал после', () => {
           const explain = group.rows.find(entry => entry.kind === 'explain');
           const replacement = entry => {
@@ -2879,7 +3011,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
           const work = group.rows.filter(entry => entry.kind !== 'explain')
             .reduce((sum, entry) => sum + replacement(entry), 0);
           addEditorInterval(group, { id: nextExtraId++, slot,
-            title: preset.title + ' · дополнительный интервал', durations: [replacement(explain), work] }, true);
+            title: entry.name.value.trim() + ' · дополнительный интервал', durations: [replacement(explain), work] }, true);
         });
         const skip = editorButton('Пропустить упражнение', () => {
           const skipped = group.rows.every(entry => editorDuration(entry.input.value) === 0);
@@ -2889,8 +3021,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         });
         actions.append(group.add, skip);
         group.skip = skip;
-        section.append(heading, fields, actions, extras);
-        exercises.append(section);
+        entry.section.append(fields, actions);
+        exercises.append(entry.section);
         groups.set(slot, group);
       }
       const group = groups.get(slot);
@@ -2903,6 +3035,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       }
     }
     session.extras.forEach(extra => addEditorInterval(groups.get(extra.slot), extra));
+    exercises.append(...session.order.map(key => editorEntries.get(key).section));
     setText('editor-workout', session.panel.querySelector('h2').textContent);
     readEditor();
     timerEditor.showModal();
@@ -2913,13 +3046,13 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     event.preventDefault();
     const draft = readEditor();
     if (!draft) return;
-    const { durations, extras } = draft;
-    configureSession(session, durations, extras);
+    const { durations, extras, order, titles } = draft;
+    configureSession(session, durations, extras, order, titles);
     const changes = Object.fromEntries(session.presets.flatMap((preset, order) =>
       preset.duration === durations[order] ? [] : [[preset.key, durations[order]]]));
     try {
       const key = storageKey(session.panel);
-      if (session.custom) localStorage.setItem(key, JSON.stringify({ times: changes, extras }));
+      if (session.custom) localStorage.setItem(key, JSON.stringify({ times: changes, extras, order, titles }));
       else localStorage.removeItem(key);
       session.notice = '';
     } catch {
@@ -3193,9 +3326,18 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     session.presets.forEach((preset, order) => {
       editorInputs[order].value = format(preset.duration);
     });
-    editorExtras.forEach(extra => extra.box.remove());
+    editorExtras.forEach(extra => {
+      extra.box.remove();
+      editorEntries.delete(extraKey(extra.id));
+    });
     editorExtras = [];
-    byId('editor-exercises').querySelectorAll('button').forEach(button => {
+    const exercises = byId('editor-exercises');
+    exercises.append(...session.baseOrder.map(key => {
+      const entry = editorEntries.get(key);
+      entry.name.value = entry.original;
+      return entry.section;
+    }));
+    exercises.querySelectorAll('button').forEach(button => {
       if (button.textContent === 'Вернуть упражнение') button.textContent = 'Пропустить упражнение';
     });
     readEditor();
